@@ -1,158 +1,513 @@
-"""Render the static portfolio from shared, editable project data. No runtime framework."""
+"""Build ajak.Web's static pages. Only Python's standard library is required."""
+from html import escape as e
+import json
 from pathlib import Path
-from html import escape
-import json, re
+import re
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-PROJECTS = json.loads((ROOT / 'data/projects.json').read_text())
+PROJECTS = json.loads((ROOT / 'data/projects.json').read_text(encoding='utf-8'))
 BY_SLUG = {p['slug']: p for p in PROJECTS}
+COUNT = len(PROJECTS)
 ORIGIN = 'https://ajakweb.vercel.app'
-WA = 'https://wa.me/60176146502?text=Hi%20ajak.Web%2C%20I%27d%20like%20to%20discuss%20a%20website%20for%20my%20business.'
-e = escape
+NUMBER = 'https://wa.me/60176146502'
+WA = NUMBER + '?text=' + quote("Hi ajak.Web, I'd like to discuss a website for my business.")
+HOME_WA = NUMBER + '?text=' + quote("Hi ajak.Web, I'm interested in a website for my business.")
+EMAIL = 'ajakrzzq@gmail.com'
+LINKEDIN = 'https://www.linkedin.com/in/ajakrzzq'
+PAGES = {'index': 'Home', 'about': 'About', 'services': 'Services', 'work': 'Work', 'contact': 'Contact'}
+SERVICES = [
+    ('business', 'Business websites', 'A home for your business.',
+     'A search-friendly website with Home, About, Services and Contact pages, mobile layouts and WhatsApp enquiries.',
+     'klinik-ceria'),
+    ('restaurant', 'Restaurant & food websites', 'Menus, directions and reservations.',
+     'Show your signature dishes, tell your story, and put opening hours, directions and WhatsApp reservations within easy reach.',
+     'chicken-rice-syukran'),
+    ('corporate', 'Corporate websites', 'Capabilities, industries and projects.',
+     'Give buyers a clear view of your company, products and past projects, with a direct route to the right person for a quote.',
+     'madani'),
+    ('landing', 'Landing pages', 'One offer and one clear next step.',
+     'Give a launch, promotion or single service its own mobile-friendly page. Lead visitors from the offer to an enquiry.',
+     'atelier-miette'),
+    ('redesign', 'Website redesigns', 'A fresh look at an existing site.',
+     'Keep what works, update the design, simplify navigation and make it easier to enquire on a phone.',
+     'jovi'),
+]
+ARROW = '<span class="arrow" aria-hidden="true"></span>'
+CHAT = '<span class="wa" aria-hidden="true"></span>'
+MARK = '<span class="mark" aria-hidden="true"></span>'
+BRAND = '<a class="brand" href="/index.html">ajak<span>.</span>Web</a>'
+EXTERNAL = ' target="_blank" rel="noopener noreferrer"'
 
-def root_links(markup):
-    return re.sub(r'(href|src)="(?!https?:|mailto:|tel:|#|/)([^"\s]+)"', r'\1="/\2"', markup)
 
-def photo(im, eager=False, sizes='(max-width: 700px) 100vw, 80vw'):
-    src=im['src']; attrs=''
-    if im.get('responsive'):
-        src=im['responsive'][-1]['src']
-        attrs=' srcset="'+', '.join('/'+r['src']+' '+str(r['width'])+'w' for r in im['responsive'])+'" sizes="'+sizes+'"'
-    return f'<img src="/{src}"{attrs} width="{im["width"]}" height="{im["height"]}" alt="{e(im["alt"])}" loading="{"eager" if eager else "lazy"}" decoding="async"'+(' fetchpriority="high"' if eager else '')+'>'
+def template(name):
+    return (ROOT / 'templates' / f'{name}.html').read_text(encoding='utf-8').strip()
 
-def link(text, href, cls='ed-link', external=False):
-    return f'<a class="{cls}" href="{e(href)}"'+(' target="_blank" rel="noopener noreferrer"' if external else '')+f'>{text}<span aria-hidden="true">{"↗" if external else "→"}</span></a>'
 
-def label(num,text): return f'<p class="ed-label"><span>{num}</span>{text}</p>'
+def link(text, href, css='inline', external=False, chat=False):
+    return (f'<a class="{css}" href="{e(href)}"{EXTERNAL if external else ""}>'
+            f'{CHAT if chat else ""}{e(text)}{ARROW}</a>')
 
-def closing():
-    return f'''<section class="ed-closing"><div class="ed-wrap">
-      {label('Next chapter','Your business, online')}
-      <h2>Let’s make<br><em>something useful.</em></h2>
-      <div class="ed-closing-bottom"><p>A new website. A fresh direction.<br>It starts with a conversation.</p>{link('Let’s talk on WhatsApp',WA,'ed-cta',True)}</div>
-    </div></section>'''
+
+def photo(im, eager=False, sizes='(max-width: 47.5em) 90vw, 56vw'):
+    """Use the existing variants without changing the full-size targets."""
+    variants = im.get('responsive', [])
+    src = variants[-1]['src'] if variants else im['src']
+    attrs = ''
+    if variants:
+        sources = ', '.join(f'/{v["src"]} {v["width"]}w' for v in variants)
+        attrs = f' srcset="{sources}" sizes="{sizes}"'
+    loading = 'loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<img src="/{src}"{attrs} width="{im["width"]}" height="{im["height"]}" '
+            f'alt="{e(im["alt"])}" {loading} decoding="async">')
+
+
+def navigation(key, case):
+    desktop, mobile = [], []
+    for i, (page, name) in enumerate(PAGES.items(), 1):
+        current = ''
+        if key == page:
+            current = ' aria-current="location"' if case else ' aria-current="page"'
+        opening = f'<a href="/{page}.html"{current}>'
+        count = f'<sup>{COUNT}</sup>' if page == 'work' else ''
+        desktop.append(f'{opening}{name}{count}</a>')
+        mobile.append(f'{opening}<span class="mono" aria-hidden="true">{i:02}</span>'
+                      f'<span>{name}{count}</span>{MARK if current else ARROW}</a>')
+    return template('navigation').format(
+        brand=BRAND, desktop_links='\n      '.join(desktop), mobile_links='\n    '.join(mobile),
+        arrow=ARROW, whatsapp=CHAT, number=NUMBER, wa=WA, email=EMAIL)
+
+
+def closing(wa=WA):
+    return f'''<section class="closing">
+    <div class="wrap">
+      <div><p class="kicker">Have a project in mind?</p><h2 class="display">Let’s talk<span>.</span></h2></div>
+      <div class="closing__actions">
+        {link('Chat on WhatsApp', wa, 'btn', True, True)}
+        {link('Start a project', '/contact.html', 'btn btn--line')}
+      </div>
+    </div>
+  </section>'''
+
 
 def footer():
-    return '''<footer class="site-footer ed-footer"><div class="ed-wrap">
-      <div class="ed-footer-top"><a class="brand" href="/index.html">ajak<span class="brand__dot">.</span>Web</a><p>Independent web design.<br>Petaling Jaya, Malaysia.</p>
-      <nav aria-label="Footer"><a href="/about.html">About</a><a href="/services.html">Services</a><a href="/work.html">Work</a><a href="/contact.html">Contact</a></nav>
-      <div><a href="mailto:ajakrzzq@gmail.com">ajakrzzq@gmail.com</a><a href="https://wa.me/60176146502" target="_blank" rel="noopener">+60 17-614 6502 ↗</a><a href="https://www.linkedin.com/in/ajakrzzq" target="_blank" rel="noopener">LinkedIn ↗</a></div></div>
-      <div class="ed-footer-bottom"><span>© <span id="year">2026</span> ajak.Web</span><span>Designed & built by ajak.Web</span><a href="#main">Back to top ↑</a></div></div></footer>'''
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>{BRAND}<p>Independent digital studio<br>Petaling Jaya, Malaysia</p></div>
+      <nav aria-label="Footer">
+        <a href="/about.html">About</a><a href="/services.html">Services</a>
+        <a href="/work.html">Work</a><a href="/contact.html">Contact</a>
+      </nav>
+      <div class="footer-contact">
+        {link(EMAIL, 'mailto:'+EMAIL)}
+        {link('+60 17-614 6502', NUMBER, 'inline', True, True)}
+        {link('LinkedIn', LINKEDIN, 'inline', True)}
+      </div>
+    </div>
+    <div class="footer-bottom mono">
+      <small>© <span id="year">2026</span> ajak.Web</small>
+      <span class="issue"><span class="barcode" aria-hidden="true"></span>Street-Code &nbsp;/&nbsp; 01</span>
+      {link('Back to top', '#main', 'inline up')}
+    </div>
+  </div>
+</footer>'''
+
 
 def write_page(file, key, content, case=None):
-    head=(ROOT/f'templates/{key}-head.html').read_text()
+    head = template(key + '-head').replace('href="images/', 'href="/images/')
     if case:
-        title=case['name']+' — Concept Website | ajak.Web'
-        desc=case['overview']; url=ORIGIN+'/'+file.replace('index.html','')
-        head=re.sub(r'<title>.*?</title>',f'<title>{e(title)}</title>',head)
-        head=re.sub(r'(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*',lambda m:m[1]+e(desc),head)
-        head=re.sub(r'(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*',lambda m:m[1]+e(title),head)
-        head=re.sub(r'(<link rel="canonical" href=")[^"]*',lambda m:m[1]+url,head)
-        head=re.sub(r'(<meta property="og:url" content=")[^"]*',lambda m:m[1]+url,head)
-        head=re.sub(r'(<meta (?:name|property)="(?:og:image|twitter:image)" content=")[^"]*',lambda m:m[1]+ORIGIN+'/'+case['images'][0]['src'],head)
-    nav=(ROOT/'templates/navigation.html').read_text()
-    nav=nav.replace(' aria-current="page"','')
-    nav=nav.replace(f'href="{key}.html"',f'href="{key}.html" aria-current="page"')
-    # Closed mobile links must be unavailable to keyboard and screen readers.
-    nav=nav.replace('id="mobile-menu"','id="mobile-menu" inert')
-    head=root_links(head)
-    head += '\n<link rel="stylesheet" href="/css/editorial.css?v=4">\n'
-    body=f'''<!DOCTYPE html><html lang="en"><head>{head}</head>
-<body class="editorial ed-{key}"><a class="skip-link" href="#main">Skip to content</a>{root_links(nav)}
-<main id="main" tabindex="-1">{content}</main>{footer()}
-<script src="/js/script.js" defer></script><script src="/js/editorial.js" defer></script></body></html>'''
-    target=ROOT/file;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(body)
+        title = e(case['name'] + ' — Concept Website | ajak.Web')
+        desc = e(case['overview'])
+        url = ORIGIN + '/' + file.removesuffix('index.html')
+        head = re.sub(r'<title>.*?</title>', lambda _: f'<title>{title}</title>', head)
+        for fields, value in [
+            ('description|og:description|twitter:description', desc),
+            ('og:title|twitter:title', title), ('og:url', url),
+            ('og:image|twitter:image', ORIGIN + '/' + case['images'][0]['src']),
+        ]:
+            pattern = rf'(<meta (?:name|property)="(?:{fields})" content=")[^"]*'
+            head = re.sub(pattern, lambda m: m[1] + value, head)
+        head = re.sub(r'(<link rel="canonical" href=")[^"]*', lambda m: m[1] + url, head)
+    html = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  {head}
+  <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css?v=sc1">
+  <link rel="stylesheet" href="/css/editorial.css?v=sc1">
+  <script src="/js/script.js?v=sc1" defer></script>
+  <script src="/js/editorial.js?v=sc1" defer></script>
+</head>
+<body class="page-{'case' if case else key}">
+<a class="skip-link" href="#main">Skip to content</a>
+{navigation(key, case)}
+<main id="main" tabindex="-1">
+  {content}
+</main>
+{footer()}
+</body>
+</html>
+'''
+    target = ROOT / file
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text('\n'.join(line.rstrip() for line in html.splitlines()) + '\n', encoding='utf-8')
 
-def featured(slug,num,cls=''):
-    p=BY_SLUG[slug]
-    return f'''<article class="ed-feature {cls}" data-reveal>
-      <a class="ed-feature-image" href="/work/{slug}/" aria-label="View {e(p['name'])} case study">{photo(p['images'][0])}<span class="ed-image-action" aria-hidden="true">View project ↗</span></a>
-      <div class="ed-feature-meta"><span>{num} / {' + '.join(p['categories'])}</span><span>Concept website</span></div>
-      <div class="ed-feature-title"><h3><a href="/work/{slug}/">{e(p['name'])}</a></h3><span aria-hidden="true">↗</span></div><p>{e(p['one_line'])}</p></article>'''
 
-def process():
-    steps=[('Consultation','Your business, audience and goals.'),('Planning','The pages, content and customer journey.'),('Design','A visual direction shaped around your brand.'),('Development','Responsive layouts and working interactions.'),('Launch','Final checks, handover and going live.')]
-    return '<ol class="ed-process">'+''.join(f'<li><span class="ed-num">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i,(a,b) in enumerate(steps))+'</ol>'
+def portrait(eager=False):
+    return f'''<figure class="portrait">
+        <img src="/images/hero/editorial-portrait.webp" width="1154" height="1536"
+          srcset="/images/hero/editorial-portrait-768.webp 768w, /images/hero/editorial-portrait.webp 1154w"
+          sizes="(max-width: 47.5em) min(58vw, 21rem), min(31vw, 28rem)"
+          alt="Ajak, founder of ajak.Web" {"fetchpriority='high'" if eager else "loading='lazy' fetchpriority='low'"} decoding="async">
+        {MARK}
+        <figcaption class="mono">Ajak &nbsp;/&nbsp; Founder &amp; web designer<span class="barcode" aria-hidden="true"></span></figcaption>
+      </figure>'''
+
+
+def featured(slug):
+    p = BY_SLUG[slug]
+    num = PROJECTS.index(p) + 1
+    return f'''<a class="feature" href="/work/{slug}/">
+        <div class="art" data-reveal>{photo(p['images'][0], sizes='(max-width: 47.5em) 90vw, 53vw')}</div>
+        <div class="feature-title">
+          <span class="mono" aria-hidden="true">{num:02}</span><h3>{e(p['name'])}</h3>{ARROW}
+          <p class="mono">{e(' / '.join(p['categories']))}</p>
+        </div>
+      </a>'''
+
 
 def home():
-    content=f'''<section class="ed-hero ed-wrap">
-      <div class="ed-issue"><span>Independent web design & development</span><span>Petaling Jaya / Malaysia</span></div>
-      <div class="ed-hero-grid"><div class="ed-hero-copy">
-      <p class="ed-label">For the businesses building something.</p>
-      <h1>YOUR BUSINESS.<br>ONLINE,<br><span>PROPERLY.</span></h1>
-      <div class="ed-hero-bottom"><p>Thoughtfully designed websites for Malaysian businesses. Clear, practical, and made to feel like you.</p>
-      <div class="ed-actions">{link('Let’s talk',WA,'ed-cta',True)}{link('View my work','/work.html')}</div></div></div>
-      <figure class="ed-portrait"><img src="/images/hero/editorial-portrait.webp" width="1154" height="1536" alt="Ajak, independent web designer based in Petaling Jaya" fetchpriority="high"><figcaption><span>Behind ajak.Web</span><a href="/about.html">Meet the designer ↗</a></figcaption><span class="ed-portrait-tag" aria-hidden="true">Good design.<br>Direct conversation.</span></figure></div>
-      <div class="ed-hero-note"><span>01 — The studio</span><p>Every business is different.<br>Its website should be too.</p><a href="#selected">Explore the work ↓</a></div>
-    </section>
-    <section class="ed-section ed-wrap" id="selected"><div class="ed-section-head">{label('02','Selected work')}<h2>A few different<br><em>points of view.</em></h2><p>Independent concepts exploring what a website can do for a business.</p></div>
-    <div class="ed-selected">{featured('jovi','01','ed-feature-lead')}{featured('safwa-umrah','02','ed-feature-offset')}{featured('madani','03','ed-feature-wide')}{featured('klinik-ceria','04','ed-feature-small')}</div>
-    <div class="ed-section-end"><span>Four features. More inside.</span>{link('Open the project archive','/work.html')}</div></section>
-    <section class="ed-services-intro ed-section"><div class="ed-wrap ed-two-col"><div>{label('03','What I do')}<h2>Useful by design.<br><em>Distinct by nature.</em></h2><p>A clear website helps people understand your business and take the next step.</p>{link('Explore the services','/services.html')}</div>
-    <ol class="ed-service-list">'''
-    for i,(title,desc) in enumerate([('Website Design','A visual identity and layout that belong to your business.'),('Business Websites','The right pages, information and enquiry journey.'),('Website Redesign','A fresh direction for a website you already have.'),('Responsive Development','A considered experience across phones, tablets and desktops.')]):
-        content+=f'<li><span>0{i+1}</span><div><h3>{title}</h3><p>{desc}</p></div></li>'
-    content+=f'''</ol></div></section><section class="ed-section ed-wrap"><div class="ed-section-head">{label('04','The process')}<h2>From first hello<br><em>to out in the world.</em></h2></div>{process()}</section>
-    <section class="ed-profile ed-wrap"><div>{label('05','Why ajak.Web')}<h2>Small studio.<br><em>Personal attention.</em></h2></div><div><p class="ed-lead">You talk to the person designing your website. From the first idea to the final detail.</p><p>I’m Ajak, an independent web designer in Petaling Jaya. I work with Malaysian business owners to make their websites easier to understand, easier to use, and unmistakably theirs.</p>{link('A little more about me','/about.html')}</div></section>
-    <section class="ed-section ed-wrap"><div class="ed-archive-intro">{label('06','Inside the archive')}<h2>More to discover.</h2>{link('All 10 projects','/work.html')}</div><div class="ed-mini-index">'''
-    for slug in ['novae','kings-hall','royale-chesterfield','lumiere']:
-        p=BY_SLUG[slug];content+=f'<a href="/work/{slug}/"><span>{e(p["name"])}</span><span>{e(p["categories"][0])}</span><span aria-hidden="true">↗</span></a>'
-    write_page('index.html','index',content+'</div></section>'+closing())
+    service_links = '\n'.join(
+        f'<li><a href="/services.html#{key}"><span class="mono" aria-hidden="true">{i:02}</span>{e(name)}{ARROW}</a></li>'
+        for i, (key, name, *_) in enumerate(SERVICES, 1))
+    content = f'''<section class="hero" aria-labelledby="hero-title">
+    <img class="hero__photo" src="/images/hero/under-the-flyover.webp" width="1672" height="941"
+      srcset="/images/hero/under-the-flyover-1120.webp 1120w, /images/hero/under-the-flyover.webp 1672w"
+      sizes="(max-width: 37.5em) 900px, 100vw" alt="" fetchpriority="high">
+    <div class="hero__inner wrap">
+      <div class="hero__copy">
+        <p class="kicker">Independent digital studio</p>
+        <h1 id="hero-title" class="display"><span class="hero__line">Built{MARK}</span>
+          <span class="hero__line">Different<span class="period">.</span></span></h1>
+        <p class="hero__benefit">Websites that help customers find&nbsp;you, book a visit or ask for a quote.</p>
+        <div class="hero__actions">
+          {link('WhatsApp', HOME_WA, 'btn', True, True)}
+          {link('View work', '#selected-work', 'btn btn--quiet diagonal')}
+        </div>
+      </div>
+      <div class="hero__credit mono">
+        <span class="location">Petaling Jaya, MY</span>
+        <span class="issue">Street-Code / 01</span>
+        <span class="barcode" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+  <section class="selected wrap" id="selected-work" aria-labelledby="selected-title">
+    <div class="selected__title">
+      <p class="kicker">Independent concepts</p>
+      <h2 class="display" id="selected-title">Selected work<span>.</span></h2>
+    </div>
+    <div class="selected__lead">{featured('jovi')}</div>
+    <div class="selected__side">
+      <p>Try JOVI’s gift finder or browse the menu at King’s Hall Cafe.</p>
+      {featured('kings-hall')}
+    </div>
+    {link(f'All work  ({COUNT})', '/work.html', 'btn btn--line forward')}
+  </section>
+  <section class="paper studio">
+    <div class="wrap">
+      <div class="studio__top"><p class="kicker">The studio</p><span class="mono">Petaling Jaya &nbsp;/&nbsp; Selangor, MY</span></div>
+      <div class="studio__main">
+        {portrait()}
+        <div>
+          <h2 class="display">I’m Ajak<span>.</span></h2>
+          <p class="lead">I work directly with business owners, from the first sketch to launch. We’ll start with what your customers come to do, whether that’s booking a table or finding a showroom.</p>
+          {link('About me', '/about.html', 'inline underline')}
+          <ol class="service-links" aria-label="Website services">{service_links}</ol>
+        </div>
+      </div>
+    </div>
+  </section>
+  {closing(HOME_WA)}'''
+    write_page('index.html', 'index', content)
+
+
+def archive_item(i, p):
+    return f'''<article class="ed-folder" id="{p['legacy_id']}" data-categories="{e('|'.join(p['categories']))}">
+        <a href="/work/{p['slug']}/" class="ed-folder-link">
+          <span class="project-num mono" aria-hidden="true">{i:02}</span>
+          <div class="art" data-reveal>{photo(p['images'][0], sizes='(max-width: 47.5em) 90vw, (max-width: 70.0em) 44vw, 30vw')}</div>
+          <h2>{e(p['name'])}</h2>
+          <span class="category">{e(' / '.join(p['categories']))}</span>
+          <span class="project-action mono" aria-hidden="true">View project</span>{ARROW}
+        </a>
+      </article>'''
+
 
 def archive():
-    cats=list(dict.fromkeys(c for p in PROJECTS for c in p['categories']))
-    content=f'''<section class="ed-page-intro ed-wrap">{label('The collection','10 independent concepts')}<div class="ed-archive-title"><h1>WORK<span class="ed-count">(10)</span></h1><p>A collection of different businesses,<br>different stories, different possibilities.</p></div><p class="ed-archive-note">Concept projects by ajak.Web. Explore the idea, see the design, try the demo.</p></section>
-    <section class="ed-wrap ed-archive-section" aria-label="Project archive">
-    <div class="ed-archive-tools" data-archive-controls hidden><div class="ed-filters" role="group" aria-label="Filter projects by industry"><button type="button" data-filter="all" aria-pressed="true">All <span>10</span></button>'''
-    content+=''.join(f'<button type="button" data-filter="{e(c)}" aria-pressed="false">{e(c)}</button>' for c in cats)
-    content+='''</div><div class="ed-view-toggle" role="group" aria-label="Project view"><button type="button" data-view="folders" aria-pressed="true">Folders</button><button type="button" data-view="index" aria-pressed="false">Index</button></div></div><p class="ed-results" role="status" aria-live="polite" aria-atomic="true">10 projects</p><div class="ed-folders" id="project-archive">'''
-    for i,p in enumerate(PROJECTS):
-        content+=f'''<article class="ed-folder" id="{p['legacy_id']}" data-categories="{e('|'.join(p['categories']))}"><a href="/work/{p['slug']}/" class="ed-folder-link"><span class="ed-folder-tab"><span>PROJECT / {i+1:02}</span><span aria-hidden="true">↗</span></span><div class="ed-folder-image">{photo(p['images'][0],sizes='(max-width: 700px) 100vw, (max-width: 1024px) 50vw, 33vw')}</div><div class="ed-folder-cover"><span class="ed-folder-category">{e(' / '.join(p['categories']))}</span><h2>{e(p['name'])}</h2><div class="ed-folder-foot"><span>Independent concept</span><span>View project ↗</span></div></div></a></article>'''
-    content+='</div><noscript><p>All projects are shown. Open a folder to read its case study.</p></noscript></section>'+closing()
-    write_page('work.html','work',content)
+    categories = list(dict.fromkeys(c for p in PROJECTS for c in p['categories']))
+    buttons = ''.join(f'<button type="button" data-filter="{e(c)}" aria-pressed="false">{e(c)}</button>'
+                      for c in categories)
+    options = ''.join(f'<option>{e(c)}</option>' for c in categories)
+    items = '\n      '.join(archive_item(i, p) for i, p in enumerate(PROJECTS, 1))
+    content = f'''<section class="archive wrap" aria-labelledby="archive-title">
+    <header class="archive__title">
+      <h1 class="display enter" id="archive-title">Work<sup class="mono">({COUNT})</sup></h1>
+      <span class="reference mono" aria-hidden="true"><span class="barcode"></span>AJK / 01–{COUNT}</span>
+    </header>
+    <p class="archive__note">Independent website concepts by ajak.Web</p>
+    <div class="archive__tools" data-archive-controls hidden>
+      <div class="ed-filters" role="group" aria-label="Filter projects by industry">
+        <button type="button" data-filter="all" aria-pressed="true">All ({COUNT})</button>{buttons}
+      </div>
+      <label class="industry"><span class="mono">Industry</span>
+        <select id="industry"><option value="all">All ({COUNT})</option>{options}</select>
+      </label>
+      <div class="ed-view-toggle" role="group" aria-label="Project view">
+        <button type="button" data-view="folders" aria-pressed="false">Folders</button>
+        <button type="button" data-view="index" aria-pressed="true">Index</button>
+      </div>
+    </div>
+    <p class="ed-results sr-only" role="status" aria-live="polite" aria-atomic="true">{COUNT} projects</p>
+    <div class="ed-folders is-index" id="project-archive">
+      {items}
+    </div>
+  </section>
+  {closing()}'''
+    write_page('work.html', 'work', content)
+
+
+def screenshot(im, i, category='', wide=False):
+    cover = i == 1
+    css = 'case-overview' if cover else 'shot'
+    if im['width'] < 600:
+        css += ' shot--mobile'
+    elif im['height'] > 1.75 * im['width']:
+        css += ' shot--tall'
+    if wide:
+        css += ' shot--wide'
+    size = '(max-width: 47.5em) 90vw, 56vw' if cover else '(max-width: 47.5em) 90vw, 44vw'
+    if wide:
+        size = 'min(90vw, 1200px)'
+    return f'''<figure class="{css}">
+        <a href="/{im['src']}"{EXTERNAL} aria-label="{i:02} / {e(im['caption'])} — Open full size in a new tab">
+          <div class="art"{'' if cover else ' data-reveal'}>{photo(im, eager=cover, sizes=size)}</div>
+          <span class="shot-meta">
+            <span class="mono">{i:02} / {e(im['caption'])}</span>
+            {f'<span class="mono shot-category">{e(category)}</span>' if cover else ''}
+            <span class="open-shot">Open full size{ARROW}</span>
+          </span>
+        </a>
+      </figure>'''
+
 
 def case_studies():
-    for i,p in enumerate(PROJECTS):
-        demo=p['demo'] if p['demo'].startswith('http') else '/'+p['demo']
-        content=f'''<article><header class="ed-case-head ed-wrap"><a class="ed-back" href="/work.html">← Project archive</a><div class="ed-case-kicker">{label(f'{i+1:02} / 10','Independent concept')}<span>{e(' / '.join(p['categories']))}</span></div><h1>{e(p['name'])}</h1><div class="ed-case-summary"><p class="ed-lead">{e(p['overview'])}</p>{link('Open live demo',demo,'ed-link',True)}</div><p class="ed-disclosure">{e(p['disclosure'] or 'An independent concept by ajak.Web, presented as a design exploration rather than commissioned client work.')}</p></header>
-        <figure class="ed-case-hero ed-wrap">{photo(p['images'][0],True)}<figcaption><span>01 / Website overview</span><span>{e(p['name'])}</span></figcaption></figure>
-        <section class="ed-case-story ed-wrap"><div>{label('The brief','Design with a purpose')}<dl class="ed-facts"><div><dt>Industry</dt><dd>{e(' / '.join(p['categories']))}</dd></div><div><dt>Project type</dt><dd>Independent concept</dd></div><div><dt>Services</dt><dd>Web design · UI/UX · Development</dd></div><div><dt>Built with</dt><dd>HTML, CSS & JavaScript</dd></div></dl></div><div><h2>The challenge</h2><p>{e(p['challenge'])}</p><h2>The design direction</h2><p>{e(p['direction'])}</p></div></section>'''
+    for i, p in enumerate(PROJECTS):
+        demo = p['demo'] if p['demo'].startswith('http') else '/' + p['demo']
+        category = ' / '.join(p['categories'])
+        disclosure = p['disclosure'] or 'An independent concept by ajak.Web, presented as a design exploration rather than commissioned client work.'
+        features = ''
         if p['features']:
-            content+='<section class="ed-case-features ed-wrap">'+label('In the details','What the website does')+'<ul>'+''.join(f'<li><span>{j+1:02}</span>{e(f)}</li>' for j,f in enumerate(p['features']))+'</ul></section>'
-        if len(p['images'])>1:
-            content+='<section class="ed-case-gallery ed-wrap" aria-label="Project screenshots">'
-            for j,im in enumerate(p['images'][1:],2):
-                mobile=' ed-shot-mobile' if im['width']<600 else ''
-                content+=f'<figure class="ed-shot{mobile}" data-reveal><a href="/{im["src"]}" target="_blank" rel="noopener" aria-label="Open full-size screenshot: {e(im["caption"])}">{photo(im)}</a><figcaption><span>{j:02} / {e(im["caption"])}</span><span>Open full size ↗</span></figcaption></figure>'
-            content+='</section>'
-        content+=f'<section class="ed-case-purpose ed-wrap">{label("The intention","A practical next step")}<h2>{e(p["one_line"])}</h2><p>This concept demonstrates a design approach. It does not claim measured business results or a client endorsement.</p>{link("Explore the working concept",demo,"ed-link",True)}</section></article>'
-        nxt=PROJECTS[(i+1)%len(PROJECTS)]
-        content+=f'<aside class="ed-next ed-wrap">{label("Keep exploring","Next project")}<a href="/work/{nxt["slug"]}/">{e(nxt["name"])}<span aria-hidden="true">↗</span></a></aside>'
-        write_page(f'work/{p["slug"]}/index.html','work',content,p)
+            rows = ''.join(f'<li><span class="mono" aria-hidden="true">{j:02}</span><p>{e(f)}</p></li>'
+                           for j, f in enumerate(p['features'], 1))
+            features = f'''<section class="case-features wrap">
+        <h2 class="kicker">What the website does</h2>
+        <ol>{rows}</ol>
+      </section>'''
+        gallery = ''
+        if len(p['images']) > 1:
+            # An unpaired landscape frame goes full width. Keep the source order
+            # and place consecutive phone captures together on larger screens.
+            images = p['images'][1:]
+            wide = None
+            if len(images) % 2 == 1:
+                wide = next((j for j in reversed(range(0, len(images), 2))
+                             if images[j]['width'] > images[j]['height']), None)
+            shots = '\n      '.join(screenshot(im, j + 2, wide=(j == wide)) for j, im in enumerate(images))
+            gallery = f'''<section class="gallery wrap" aria-label="Project screenshots">
+        <h2 class="kicker">{e(p['name'])} &nbsp;/&nbsp; Project gallery</h2>
+        {shots}
+      </section>'''
+        nxt = PROJECTS[(i + 1) % COUNT]
+        # Keep project names and summaries verbatim. Fit longer titles on word boundaries.
+        title_size = 'compact' if len(p['name']) > 16 else 'medium' if len(p['name']) > 8 else 'large'
+        content = f'''<article>
+    <header class="case-top wrap">
+      <a class="inline back" href="/work.html">{ARROW}All work</a>
+      <span class="mono">Project &nbsp;{i+1:02} / {COUNT}</span>
+    </header>
+    <div class="case-intro wrap">
+      <div>
+        <p class="kicker">Independent concept</p>
+        <h1 class="display enter {title_size}">{e(p['name'])}{'' if p['name'].endswith('.') else '<span>.</span>'}</h1>
+        <p class="summary">{e(p['overview'])}</p>
+        {link('Open live demo', demo, 'btn', True)}
+        <p class="ed-disclosure">{e(disclosure)}</p>
+      </div>
+      {screenshot(p['images'][0], 1, category)}
+    </div>
+    <div class="paper">
+      <section class="case-story wrap">
+        <div>
+          <h2 class="kicker">The brief</h2>
+          <dl class="facts">
+            <div><dt>Industry</dt><dd>{e(category)}</dd></div>
+            <div><dt>Project type</dt><dd>Independent concept</dd></div>
+            <div><dt>Services</dt><dd>Web design · UI/UX · Development</dd></div>
+            <div><dt>Built with</dt><dd>HTML, CSS &amp; JavaScript</dd></div>
+          </dl>
+        </div>
+        <div class="story">
+          <h2>The challenge</h2><p>{e(p['challenge'])}</p>
+          <h2>The design direction</h2><p>{e(p['direction'])}</p>
+        </div>
+      </section>
+      {features}
+    </div>
+    {gallery}
+    <section class="case-purpose wrap">
+      <div>
+        <p class="kicker">The intention</p>
+        <h2>{e(p['one_line'])}</h2>
+        <p>This concept demonstrates a design approach. It does not claim measured business results or a client endorsement.</p>
+      </div>
+      {link('Explore the working concept', demo, 'inline underline', True)}
+    </section>
+  </article>
+  <aside class="next-project wrap" aria-label="Next project">
+    <p class="kicker">Next project</p>
+    {link(nxt['name'], '/work/' + nxt['slug'] + '/', 'display')}
+  </aside>'''
+        write_page(f'work/{p["slug"]}/index.html', 'work', content, p)
+
+
+def process():
+    steps = [
+        ('Consultation', 'Your business, audience and goals.'),
+        ('Planning', 'The pages, content and customer journey.'),
+        ('Design', 'A visual direction shaped around your brand.'),
+        ('Development', 'Responsive layouts and working interactions.'),
+        ('Launch', 'Final checks, handover and going live.'),
+    ]
+    rows = ''.join(f'<li><span class="mono" aria-hidden="true">{i:02}</span><h3>{title}</h3><p>{desc}</p></li>'
+                   for i, (title, desc) in enumerate(steps, 1))
+    return f'''<section class="process wrap">
+      <h2 class="kicker">From first conversation to launch</h2>
+      <ol>{rows}</ol>
+    </section>'''
+
 
 def about():
-    content=f'''<section class="ed-page-intro ed-wrap">{label('The person behind the work','About ajak.Web')}<h1>ONE DESIGNER.<br><em>YOUR NEXT CHAPTER.</em></h1></section>
-    <section class="ed-about ed-wrap"><figure><img src="/images/hero/editorial-portrait.webp" width="1154" height="1536" alt="Ajak, founder of ajak.Web" fetchpriority="high"><figcaption>Ajak / Founder & web designer</figcaption></figure><div><p class="ed-label">Hello, I’m Ajak.</p><h2>Good websites start<br><em>with understanding.</em></h2><p class="ed-lead">I help Malaysian businesses create a professional online presence through modern, practical website design.</p><p>Based in Petaling Jaya, I work directly with business owners from planning to launch. We start with what you do, who your customers are, and what they need to find.</p><p>That understanding shapes the structure, the visual direction and the details. The aim is a website that feels like your business and makes the next step clear.</p><dl class="ed-facts"><div><dt>Based in</dt><dd>Petaling Jaya, Selangor</dd></div><div><dt>Working with</dt><dd>Malaysian small & medium businesses</dd></div><div><dt>Speciality</dt><dd>Business websites & redesigns</dd></div><div><dt>Communication</dt><dd>Directly with the designer</dd></div></dl></div></section>
-    <section class="ed-section ed-wrap"><div class="ed-section-head">{label('The philosophy','A few things I believe')}<h2>A website should<br><em>earn its place.</em></h2></div><div class="ed-beliefs"><div><span>01</span><h3>Start with the business.</h3><p>A restaurant, a clinic and a furniture maker have different stories. Their websites should reflect that.</p></div><div><span>02</span><h3>Make it easy to use.</h3><p>Clear information, thoughtful mobile layouts and a simple way to get in touch.</p></div><div><span>03</span><h3>Keep it personal.</h3><p>Direct conversation, practical advice and attention from the first idea to launch.</p></div></div></section>
-    <section class="ed-section ed-wrap"><div class="ed-section-head">{label('Working together','From idea to launch')}<h2>A clear process.</h2></div>{process()}</section>'''+closing()
-    write_page('about.html','about',content)
+    content = f'''<div class="paper">
+    <section class="about wrap">
+      <div class="about__intro">
+        <p class="kicker">About ajak.Web</p>
+        <h1 class="display enter">I’m Ajak<span>.</span></h1>
+        {portrait(True)}
+        <div class="about__copy">
+          <p class="lead">I run a web design studio in Petaling Jaya. You’ll work directly with me, from our first conversation to launch.</p>
+          <p>First I ask what your customers need to do. A commuter might check a café menu on the train. A parent might need to find a clinic’s opening hours with a child in one arm.</p>
+          {link('See services', '/services.html', 'btn forward')}
+        </div>
+      </div>
+      <dl class="facts">
+        <div><dt>Based in</dt><dd>Petaling Jaya, Selangor</dd></div>
+        <div><dt>Working with</dt><dd>Malaysian businesses</dd></div>
+        <div><dt>Speciality</dt><dd>Web design &amp; redesigns</dd></div>
+        <div><dt>Contact</dt><dd>{link('WhatsApp Ajak', WA, 'inline underline', True)}</dd></div>
+      </dl>
+    </section>
+    <section class="beliefs wrap">
+      <h2 class="kicker">How I work</h2>
+      <div><h3>Start with the business.</h3><p>A restaurant, a clinic and a furniture maker have different stories. Their websites should reflect that.</p></div>
+      <div><h3>Make it easy to use.</h3><p>Clear information, thoughtful mobile layouts and a simple way to get in touch.</p></div>
+      <div><h3>Keep it personal.</h3><p>Direct conversation, practical advice and attention from the first idea to launch.</p></div>
+    </section>
+    {process()}
+  </div>
+  {closing()}'''
+    write_page('about.html', 'about', content)
+
 
 def services():
-    rows=[('Business Website','A professional home for your business.','For local businesses, startups and service providers.',['Home, About, Services and Contact pages','Contact and WhatsApp enquiry paths','Responsive layouts','Basic on-page SEO structure'],'klinik-ceria'),('Restaurant & Food Website','Bring the experience to the table.','For cafés, restaurants and food businesses.',['Menu and signature products','Brand story and photography','Location and opening hours','WhatsApp enquiries and reservations'],'chicken-rice-syukran'),('Corporate Website','Present your capabilities with clarity.','For companies with services, projects and industry expertise.',['Company profile and services','Projects and industries','Product information','Clear contact details and enquiries'],'madani'),('Landing Page','One page. A focused purpose.','For a launch, a promotion or a single service.',['A layout built around one goal','Clear calls to action','WhatsApp or contact links','Responsive design'],'atelier-miette'),('Website Redesign','A fresh point of view.','For a business whose website no longer fits.',['Modern visual direction','Better mobile experience','Clearer information and navigation','Stronger enquiry paths'],'jovi')]
-    content=f'''<section class="ed-page-intro ed-wrap">{label('The service catalogue','Design / Development')}<h1>MADE FOR<br><em>YOUR BUSINESS.</em></h1><p class="ed-lead">From your first website to a fresh direction.<br>Thoughtfully designed around what you need.</p></section><section class="ed-wrap ed-catalogue" aria-label="Website services">'''
-    for i,(name,title,desc,features,slug) in enumerate(rows):
-        content+=f'<article class="ed-catalogue-row"><span class="ed-num">0{i+1}</span><div><h2>{name}</h2><p>{title}</p></div><div><p>{desc}</p><ul>'+''.join(f'<li>{x}</li>' for x in features)+f'</ul>{link("See a concept → "+e(BY_SLUG[slug]["name"]),"/work/"+slug+"/")}</div></article>'
-    content+=f'''</section><section class="ed-service-scope ed-wrap">{label('The right fit','Scope before price')}<div><h2>Let’s start with<br><em>what you need.</em></h2><p>Tell me about your business, the pages you have in mind and any features you need. I’ll recommend an approach and confirm the scope and price before work starts.</p>{link('Discuss your project',WA,'ed-cta',True)}</div></section><section class="ed-section ed-wrap"><div class="ed-section-head">{label('The process','A clear path forward')}<h2>From conversation<br><em>to launch.</em></h2></div>{process()}</section>'''+closing()
-    write_page('services.html','services',content)
+    rows = []
+    for i, (key, name, tagline, desc, slug) in enumerate(SERVICES, 1):
+        example = 'See the ' + BY_SLUG[slug]['name'] + ' concept'
+        rows.append(f'''<details class="service" id="{key}"{' open' if i == 1 else ''}>
+        <summary>
+          <span class="mono" aria-hidden="true">{i:02}</span>
+          <span class="service__name">{e(name)}</span>
+          <span class="service__tag">{e(tagline)}</span>
+        </summary>
+        <div class="service__body">
+          <p>{e(desc)}</p>
+          {link(example, '/work/' + slug + '/', 'inline underline')}
+        </div>
+      </details>''')
+    table = '\n      '.join(rows)
+    content = f'''<div class="paper">
+    <section class="services wrap">
+      <div class="services__intro">
+        <p class="kicker">Services</p>
+        <h1 class="display enter">What I build<span>.</span></h1>
+        <p class="lead">A first website, a single page or a redesign. Choose a service to see what’s included and try a working example.</p>
+      </div>
+      {table}
+    </section>
+    <section class="scope wrap">
+      <div>
+        <h2>Let’s start with what you need.</h2>
+        <p>Tell me about your business, the pages you have in mind and any features you need. I’ll recommend an approach and confirm the scope and price before work starts.</p>
+      </div>
+      {link('Discuss your project', WA, 'btn', True, True)}
+    </section>
+    {process()}
+  </div>
+  {closing()}'''
+    write_page('services.html', 'services', content)
+
 
 def contact():
-    form=(ROOT/'templates/contact-form.html').read_text().replace(' novalidate','').replace('Send Enquiry','Prepare WhatsApp enquiry')
-    form=form.replace('class="btn btn--accent btn--block"','class="ed-cta ed-form-submit"').replace('type="submit"','type="submit" disabled data-enquiry-submit')
-    content=f'''<section class="ed-page-intro ed-wrap">{label('Let’s talk','Your next chapter starts here')}<h1>LET’S BUILD<br><em>SOMETHING USEFUL.</em></h1></section>
-    <section class="ed-contact ed-wrap"><div><p class="ed-lead">Tell me about your business.<br>We’ll work out the next step together.</p>{link('WhatsApp Ajak',WA,'ed-contact-primary',True)}<p class="ed-contact-number">+60 17-614 6502</p><dl class="ed-facts"><div><dt>Prefer email?</dt><dd><a href="mailto:ajakrzzq@gmail.com">ajakrzzq@gmail.com</a></dd></div><div><dt>Based in</dt><dd>Petaling Jaya, Selangor, Malaysia</dd></div><div><dt>Connect</dt><dd><a href="https://www.linkedin.com/in/ajakrzzq" target="_blank" rel="noopener">LinkedIn ↗</a></dd></div></dl><p>No pressure to decide on the spot. A conversation is a good place to start.</p></div><div class="ed-enquiry"><h2>A little about your project.</h2><p>Fill in the details below to prepare a WhatsApp message. You can review and send it in WhatsApp.</p>{form}<noscript><p>Please use the WhatsApp or email link to share your enquiry.</p></noscript></div></section>'''
-    write_page('contact.html','contact',content)
+    form = template('contact-form').format(arrow=ARROW, whatsapp=CHAT)
+    content = f'''<div class="contact wrap">
+    <section class="contact__intro">
+      <p class="kicker">Contact</p>
+      <h1 class="display enter">Let’s{MARK} Talk<span>.</span></h1>
+      <p class="lead">Tell me what you have in mind.<br>I’ll help you work out the next step.</p>
+      <div class="contact__direct">
+        {link('WhatsApp Ajak', WA, 'btn', True, True)}
+        <a class="inline" href="{NUMBER}"{EXTERNAL}>+60 17-614 6502</a>
+      </div>
+      <div class="contact__links">
+        {link(EMAIL, 'mailto:'+EMAIL, 'inline underline')}
+        {link('LinkedIn', LINKEDIN, 'inline underline', True)}
+      </div>
+    </section>
+    <section class="enquiry">
+      <div class="enquiry__heading">
+        <h2 id="enquiry-heading">Start a project</h2>
+        <small><span aria-hidden="true">*</span> Required</small>
+      </div>
+      <p>Prepare your message here. You can review and send it in WhatsApp.</p>
+      {form}
+      <noscript><p>Use the WhatsApp link above or <a href="mailto:{EMAIL}">email Ajak</a> to send your enquiry.</p></noscript>
+    </section>
+  </div>'''
+    write_page('contact.html', 'contact', content)
 
-home();archive();case_studies();about();services();contact()
-urls=['/','/about.html','/services.html','/work.html','/contact.html']+['/work/'+p['slug']+'/' for p in PROJECTS]
-(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{ORIGIN}{url}</loc></url>\n' for url in urls)+'</urlset>\n')
-print(f'Built 5 main pages and {len(PROJECTS)} project case studies.')
+
+if __name__ == '__main__':
+    home()
+    archive()
+    case_studies()
+    about()
+    services()
+    contact()
+    urls = ['/' if k == 'index' else f'/{k}.html' for k in PAGES]
+    urls.extend('/work/' + p['slug'] + '/' for p in PROJECTS)
+    (ROOT / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + ''.join(f'  <url><loc>{ORIGIN}{url}</loc></url>\n' for url in urls) + '</urlset>\n', encoding='utf-8')
+    print(f'Built {len(PAGES)} main pages and {COUNT} project case studies.')

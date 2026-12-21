@@ -1,51 +1,7 @@
-/* =========================================================
-   ajak.Web — Site Script
-   Small, dependency-free helpers for every page.
-   Sections below are independent — delete a block if a page
-   doesn't need it (e.g. contact.html is the only page that
-   uses the "Contact form" block).
-   ========================================================= */
-
+/* Shared navigation and the existing client-side WhatsApp enquiry. */
 document.addEventListener("DOMContentLoaded", function () {
-  /* ---------- Footer year ---------- */
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-  /* ---------- Sticky header shadow ---------- */
-  var header = document.querySelector(".site-header");
-  if (header) {
-    var onScroll = function () {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-  }
-
-  /* ---------- Hero background — very subtle scroll drift ----------
-     Desktop/tablet only. Below 768px the listener isn't attached at
-     all (not just a no-op inside it), so mobile scroll never runs
-     this handler or schedules an rAF callback in the first place. */
-  var heroMedia = document.querySelector(".hero__media");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var supportsHeroParallax = window.matchMedia("(min-width: 768px)").matches;
-  if (heroMedia && !reduceMotion && supportsHeroParallax) {
-    var parallaxTicking = false;
-    var lastParallaxOffset = null;
-    var updateHeroParallax = function () {
-      var offset = Math.min(Math.round(window.scrollY * 0.08 / 2) * 2, 24);
-      if (offset !== lastParallaxOffset) {
-        heroMedia.style.transform = "translateY(-" + offset + "px)";
-        lastParallaxOffset = offset;
-      }
-      parallaxTicking = false;
-    };
-    window.addEventListener("scroll", function () {
-      if (!parallaxTicking) {
-        window.requestAnimationFrame(updateHeroParallax);
-        parallaxTicking = true;
-      }
-    }, { passive: true });
-  }
 
   /* ---------- Mobile menu ---------- */
   var toggle = document.querySelector(".nav__toggle");
@@ -68,7 +24,6 @@ document.addEventListener("DOMContentLoaded", function () {
       mobileMenu.classList.remove("is-open");
       document.body.style.overflow = "";
       setBackgroundInert(false);
-      if (header) header.classList.remove("menu-open");
       if (returnFocus) toggle.focus();
     };
     var openMenu = function () {
@@ -78,10 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
       mobileMenu.classList.add("is-open");
       document.body.style.overflow = "hidden";
       setBackgroundInert(true);
-      // The mobile menu's own backdrop is always light, so while it's
-      // open the header needs its normal dark-on-light styling even if
-      // the page hasn't scrolled past the (dark) hero yet.
-      if (header) header.classList.add("menu-open");
+      mobileMenu.scrollTop = 0;
       var firstLink = mobileMenu.querySelector("a");
       if (firstLink) firstLink.focus();
     };
@@ -89,11 +41,11 @@ document.addEventListener("DOMContentLoaded", function () {
       var isOpen = toggle.getAttribute("aria-expanded") === "true";
       isOpen ? closeMenu(true) : openMenu();
     });
-    window.matchMedia("(min-width: 900px)").addEventListener("change", function (event) {
+    window.matchMedia("(min-width: 56.25em)").addEventListener("change", function (event) {
       if (event.matches) closeMenu(false);
     });
     mobileMenu.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () { closeMenu(false); });
+      link.addEventListener("click", function () { closeMenu(link.target === "_blank"); });
     });
     window.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && mobileMenu.classList.contains("is-open")) {
@@ -117,74 +69,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  /* Note: the fade-up entrance effect on ".reveal" elements is handled
-     entirely by a CSS animation in style.css (see "Entrance animation").
-     It plays automatically on load, so it needs no JavaScript here. */
-
-  /* ---------- Lightbox (project screenshots) ---------- */
-  var lightbox = document.querySelector(".lightbox");
-  if (lightbox) {
-    var lightboxImg = lightbox.querySelector("img");
-    var lightboxCaption = lightbox.querySelector(".lightbox__caption");
-    var lightboxClose = lightbox.querySelector(".lightbox__close");
-    var lightboxTrigger = null;
-    var lightboxHeader = document.querySelector(".site-header");
-    var lightboxMain = document.getElementById("main");
-    var lightboxFooter = document.querySelector(".site-footer");
-    // The lightbox's backdrop covers the entire page (header included),
-    // so everything behind it is inert while open -- otherwise a screen
-    // reader in browse mode could still reach page content the Tab-only
-    // trap below doesn't account for.
-    var setPageInert = function (isInert) {
-      if (lightboxHeader) lightboxHeader.inert = isInert;
-      if (lightboxMain) lightboxMain.inert = isInert;
-      if (lightboxFooter) lightboxFooter.inert = isInert;
-    };
-    var openLightbox = function (src, caption) {
-      if (document.activeElement instanceof HTMLElement) {
-        lightboxTrigger = document.activeElement;
-      }
-      lightboxImg.src = src;
-      lightboxImg.alt = caption || "";
-      lightboxCaption.textContent = caption || "";
-      lightbox.classList.add("is-open");
-      document.body.style.overflow = "hidden";
-      setPageInert(true);
-      lightboxClose.focus();
-    };
-    var closeLightbox = function () {
-      lightbox.classList.remove("is-open");
-      lightboxImg.src = "";
-      document.body.style.overflow = "";
-      setPageInert(false);
-      if (lightboxTrigger && typeof lightboxTrigger.focus === "function") {
-        lightboxTrigger.focus();
-      }
-      lightboxTrigger = null;
-    };
-    document.querySelectorAll("[data-lightbox]").forEach(function (trigger) {
-      trigger.addEventListener("click", function () {
-        openLightbox(trigger.dataset.lightbox, trigger.dataset.caption);
-      });
-    });
-    lightbox.addEventListener("click", function (e) {
-      if (e.target === lightbox || e.target.closest(".lightbox__close")) {
-        closeLightbox();
-      }
-    });
-    window.addEventListener("keydown", function (e) {
-      if (!lightbox.classList.contains("is-open")) return;
-      if (e.key === "Escape") {
-        closeLightbox();
-        return;
-      }
-      if (e.key === "Tab") {
-        e.preventDefault();
-        lightboxClose.focus();
-      }
-    });
-  }
-
   /* ---------- Contact form -> sends enquiry via WhatsApp ----------
      No backend is connected yet, so instead of silently doing
      nothing, the form builds a pre-filled WhatsApp message from
@@ -197,6 +81,11 @@ document.addEventListener("DOMContentLoaded", function () {
     var WHATSAPP_NUMBER = "60176146502";
     var statusEl = document.getElementById("form-status");
 
+    enquiryForm.addEventListener("input", function () {
+      // Never offer a stale retry URL after the visitor changes a field.
+      statusEl.textContent = "";
+      statusEl.className = "form-status";
+    });
     enquiryForm.addEventListener("submit", function (e) {
       e.preventDefault();
 
@@ -228,10 +117,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
       var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines);
 
-      statusEl.textContent = "Opening WhatsApp with your enquiry filled in \u2014 just hit send there.";
+      statusEl.textContent = "Review your enquiry in WhatsApp and tap Send when you’re ready.";
       statusEl.className = "form-status is-visible is-success";
 
       window.open(url, "_blank", "noopener");
+      // A second, explicit tap works even when a popup blocker stopped window.open.
+      if (statusEl.append) {
+        var retry = document.createElement("a");
+        retry.href = url;
+        retry.textContent = "Open WhatsApp again";
+        retry.target = "_blank";
+        retry.rel = "noopener noreferrer";
+        statusEl.append(" ", retry);
+      }
       // Keep the entered details so visitors can retry if WhatsApp is blocked.
     });
   }

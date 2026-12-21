@@ -1,0 +1,32 @@
+ajak.Web    /    STREET-CODE — Built Different.
+UNDER THE FLYOVER    /    KLING 4.5 HERO CONCEPT
+
+This is a proposal for approval. The reference is one AI-generated campaign still of a fictional model. Use Ajak’s own portrait on the studio pages.
+
+FIRST FRAME
+
+Under-the-Flyover.png is the clean image without artwork. Use it as the start frame for image-to-video. Aim for one six-second master in 16:9 at 24 fps, with no audio. These are editorial targets. If a duration is unavailable, trim the nearest longer take in the edit.
+
+IMAGE-TO-VIDEO PROMPT
+
+Use the supplied photograph as the exact opening composition. A single continuous low-angle street-fashion shot beneath an elevated concrete railway in Petaling Jaya, Malaysia. Preserve the model’s face, cap, silver highlights on black nylon, shoulder strap and the diagonal edge of the flyover. Shoot in black and white with a 24 mm lens and fine film grain.
+
+For the first two seconds, hold the right-facing profile as a slight breeze lifts the collar. During seconds two to four, track smoothly alongside the model through one slow stride. Keep his head almost fixed within the frame. Let the distant high-rises slip past at the far right, with directional motion blur only in the background. During the last two seconds, let a narrow reflection travel across the folds of his jacket. Ease back into the original framing and hold still for the final half second. Keep the left half dark and empty throughout.
+
+CONSTRAINTS
+
+No lettering, captions, logos, graphics, colour flashes, extra people, vehicles, dialogue or cuts. Avoid face changes, lip movement, hat drift, bending architecture, unstable horizons, artificial camera shake, speed ramps and exaggerated cloth motion. Preserve the brim and chin in the mobile crop.
+
+FRAMING AND EDIT
+
+Desktop   Use the full 16:9 composition. The flyover sits behind the left-aligned headline. Keep the face near the right quarter of the shot.
+
+Mobile    Use a crop from the same master. For the 390 × 472 photo area, start at roughly 48% of the source width and end near 95%. The copy begins over the jacket. Keep the eyes and jaw above the copy, with breathing room beyond the nose.
+
+Overlay   The page supplies the typography, acid-lime brush mark, play control and links. Keep them fixed and readable while the clip plays.
+
+DELIVERY AFTER APPROVAL
+
+Start with the still. Render one economical test only after sign-off, then inspect the same take at both aspect ratios. If the profile drifts or either crop fails, keep the approved still available. The mobile crop requires no separate generation.
+
+Play inline on request, muted, with accessible pause and replay controls. Return to the still after one play or on failure. Leave the still in place for reduced motion and data-saving visitors unless they explicitly choose playback. Defer video downloads until then.
