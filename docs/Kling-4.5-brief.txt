@@ -1,11 +1,11 @@
 ajak.Web    /    STREET-CODE — Built Different.
 UNDER THE FLYOVER    /    KLING 4.5 HERO CONCEPT
 
-This is a proposal for approval. The reference is one AI-generated campaign still of a fictional model. Use Ajak’s own portrait on the studio pages.
+This is a proposal for approval. The reference is the supplied Founder Edition image. Use Ajak’s own portrait on the studio pages.
 
 FIRST FRAME
 
-Under-the-Flyover.png is the clean image without artwork. Use it as the start frame for image-to-video. Aim for one six-second master in 16:9 at 24 fps, with no audio. These are editorial targets. If a duration is unavailable, trim the nearest longer take in the edit.
+Founder-Edition.png is the clean image without artwork. Use it as the start frame for image-to-video. Aim for one six-second master in 16:9 at 24 fps, with no audio. These are editorial targets. If a duration is unavailable, trim the nearest longer take in the edit.
 
 IMAGE-TO-VIDEO PROMPT
 
