@@ -10,6 +10,8 @@ PROJECTS = json.loads((ROOT / 'data/projects.json').read_text(encoding='utf-8'))
 BY_SLUG = {p['slug']: p for p in PROJECTS}
 COUNT = len(PROJECTS)
 ORIGIN = 'https://ajakweb.vercel.app'
+# Set only after film approval. The default build ships the still alone.
+HERO_FILM = None  # Filename in images/hero, e.g. 'founder-01.mp4'
 NUMBER = 'https://wa.me/60176146502'
 WA = NUMBER + '?text=' + quote("Hi ajak.Web, I'd like to discuss a website for my business.")
 HOME_WA = NUMBER + '?text=' + quote("Hi ajak.Web, I'm interested in a website for my business.")
@@ -114,7 +116,7 @@ def footer():
 </footer>'''
 
 
-def write_page(file, key, content, case=None):
+def write_page(file, key, content, case=None, extra_head=''):
     head = template(key + '-head').replace('href="images/', 'href="/images/')
     if case:
         title = e(case['name'] + ' — Concept Website | ajak.Web')
@@ -138,7 +140,7 @@ def write_page(file, key, content, case=None):
   <link rel="stylesheet" href="/css/style.css?v=sc1">
   <link rel="stylesheet" href="/css/editorial.css?v=sc1">
   <script src="/js/script.js?v=sc1" defer></script>
-  <script src="/js/editorial.js?v=sc1" defer></script>
+  <script src="/js/editorial.js?v=sc1" defer></script>{extra_head}
 </head>
 <body class="page-{'case' if case else key}">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -178,7 +180,30 @@ def featured(slug):
       </a>'''
 
 
+def hero_film(filename):
+    """Omit the control and its assets unless a local MP4 is explicitly selected."""
+    if filename is None:
+        return '', ''
+    if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*\.mp4', filename):
+        raise ValueError('HERO_FILM must be an MP4 filename in images/hero')
+    path = ROOT / 'images' / 'hero' / filename
+    if not path.is_file() or path.is_symlink():
+        raise ValueError(f'Missing local film: {filename}')
+    with path.open('rb') as stream:
+        if stream.read(12)[4:8] != b'ftyp':
+            raise ValueError(f'Invalid MP4 header: {filename}')
+    head = '''
+  <link rel="stylesheet" href="/css/hero-film.css?v=1">
+  <script src="/js/hero-film.js?v=1" defer></script>'''
+    control = f'''
+        <span class="sr-only" role="status" id="film-status"></span>
+        <button class="hero-film" type="button" hidden data-hero-film="/images/hero/{filename}"
+          aria-label="Play six-second studio film" title="Play six-second studio film"></button>'''
+    return head, control
+
+
 def home():
+    film_head, film_control = hero_film(HERO_FILM)
     service_links = '\n'.join(
         f'<li><a href="/services.html#{key}"><span class="mono" aria-hidden="true">{i:02}</span>{e(name)}{ARROW}</a></li>'
         for i, (key, name, *_) in enumerate(SERVICES, 1))
@@ -199,7 +224,7 @@ def home():
       </div>
       <div class="hero__credit mono">
         <span class="location">Petaling Jaya, MY</span>
-        <span class="issue">Street-Code / 01</span>
+        <span class="issue">Street-Code / 01</span>{film_control}
         <span class="barcode" aria-hidden="true"></span>
       </div>
     </div>
@@ -231,7 +256,7 @@ def home():
     </div>
   </section>
   {closing(HOME_WA)}'''
-    write_page('index.html', 'index', content)
+    write_page('index.html', 'index', content, extra_head=film_head)
 
 
 def archive_item(i, p):

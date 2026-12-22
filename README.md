@@ -41,7 +41,17 @@ The Work archive starts in Index view. Both `/work.html?view=folders` and `/work
 
 The form prepares a draft locally. It opens WhatsApp for review and provides a retry link if a popup is blocked. The visitor sends the message in WhatsApp. The direct chat links also work without JavaScript. If the destination changes, update the number and its formatted label in the builder, `WHATSAPP_NUMBER` in `js/script.js`, and the associated checks.
 
-The hero uses two compressed copies of the approved campaign still. Ajak’s own portrait appears in the studio section and on About. The [six-second Kling 4.5 brief](docs/Kling-4.5-brief.txt) is retained for a separately authorised film pass. There is no generation service or video request in this build. Local WOFF2 subsets for Anton, Inter, JetBrains Mono and Bricolage Grotesque have accompanying licences in `fonts/`.
+The hero uses the approved Founder Edition still in two WebP sizes. Ajak’s studio portrait appears in the studio section and on About. Local WOFF2 subsets for Anton, Inter, JetBrains Mono and Bricolage Grotesque have accompanying licences in `fonts/`.
+
+### Optional hero film
+
+Leave `HERO_FILM = None` in `scripts/build-editorial.py` for the static release. The generated homepage omits the control, video, player stylesheet and player script. Adding a file alone cannot activate playback. There is no generation service in this project.
+
+After separate approval of the [six-second film](docs/Kling-4.5-brief.txt), place a silent 16:9 H.264 MP4 with a matching first frame in `images/hero/`. Use a versioned filename such as `founder-01.mp4`. Set `HERO_FILM` to that filename and rebuild. The builder checks the local path and MP4 signature. Check the actual codec and duration, facial likeness and text contrast throughout the shot before release.
+
+Only the homepage loads `css/hero-film.css` and `js/hero-film.js` when enabled. The first click starts a muted inline video using the still’s crop. The button supports keyboard pause, resume and replay. The film pauses in a hidden tab. Playback ends on the still, and a failed load restores the still and removes the control. Reduced-motion and data-saving visitors must also opt in to play.
+
+For an enabled preview, check that no video request precedes a click. Test keyboard and touch, both crops, a missing file, a blocked request and the WhatsApp action. To restore this release, reset the setting to `None`, rebuild and run the `release` checks below.
 
 ## Browser QA
 
@@ -57,6 +67,6 @@ BROWSER=firefox node scripts/verify-playwright.cjs
 BROWSER=webkit node scripts/verify-playwright.cjs
 ```
 
-For a system copy of Chromium, set `BROWSER_PATH` to its executable. To run a subset, append one or more groups such as `responsive`, `accessibility`, `flows`, `touch`, `text`, `fallback` or `motion`. The larger text checks use Chromium’s browser settings. The suite restricts page requests to the local preview and intercepts the WhatsApp handoff. It checks the external demo URL without sending data to it.
+For a system copy of Chromium, set `BROWSER_PATH` to its executable. To run a subset, append one or more groups such as `release`, `responsive`, `accessibility`, `flows`, `touch`, `text`, `fallback` or `motion`. The `release` group expects the static Founder Edition and checks the sitemap, canonical URLs, social images and direct WhatsApp links. Run the other groups explicitly when testing a film-enabled build. The larger text checks use Chromium’s browser settings. The suite restricts page requests to the local preview and intercepts the WhatsApp handoff. It checks the external demo URL without sending data to it.
 
 Review image contrast, the photo crops and keyboard focus visually alongside the automated checks. A browser emulator cannot establish real-device app switching or screen reader behaviour.

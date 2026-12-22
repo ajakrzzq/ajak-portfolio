@@ -181,6 +181,7 @@ async function run() {
   browser = await pw[engine].launch({executablePath});
   console.log(engine, browser.version());
   try {
+    if (enabled('release')) await release();
     if (enabled('responsive')) await responsive();
     if (enabled('accessibility')) await accessibility();
     if (enabled('flows')) await flows();
@@ -195,6 +196,54 @@ async function run() {
   assert.equal(errors.length, 0, 'Browser/network errors');
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });
+
+// Guard the still-only release, including resources fetched before the first click.
+async function release() {
+  const production = 'https://ajakweb.vercel.app';
+  const page = await createPage();
+  const requests = [];
+  page.on('request', r => requests.push(new URL(r.url()).pathname));
+  const sitemap = await page.request.get(origin + '/sitemap.xml');
+  const urls = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepEqual(urls, routes.map(r => production + (r === '/index.html' ? '/' : r)));
+  const robots = await page.request.get(origin + '/robots.txt');
+  assert((await robots.text()).includes('Sitemap: ' + production + '/sitemap.xml'));
+  let chats = 0;
+  for (const [index, route] of routes.entries()) {
+    await load(page, route);
+    assert.equal(await attr(page, 'link[rel=canonical]', 'href'), urls[index]);
+    assert.equal(await attr(page, 'meta[property="og:url"]', 'content'), urls[index]);
+    assert((await page.title()).trim());
+    assert((await attr(page, 'meta[name=description]', 'content')).trim());
+    const image = new URL(await attr(page, 'meta[property="og:image"]', 'content'));
+    assert.equal(image.origin, production);
+    assert.equal(await attr(page, 'meta[name="twitter:image"]', 'content'), image.href);
+    const social = await page.request.head(origin + image.pathname);
+    assert.equal(social.status(), 200, image.pathname);
+    assert.match(social.headers()['content-type'], /^image\//);
+    const links = await page.locator('a[href*="wa.me/"]').evaluateAll(nodes =>
+      nodes.map(a => [a.href, a.target, a.relList.contains('noopener')]));
+    assert(links.length >= 3, route);
+    for (const [href, target, safe] of links) {
+      const url = new URL(href);
+      assert.equal(url.origin + url.pathname, 'https://wa.me/60176146502');
+      if (url.search) assert(url.searchParams.get('text')?.trim());
+      assert(target === '_blank' && safe);
+      chats++;
+    }
+    assert.equal(await page.locator('video, [data-hero-film], .hero-film, link[as=video]').count(), 0);
+    if (!index) {
+      const still = page.locator('img.hero__photo');
+      await still.evaluate(img => img.decode());
+      assert.equal(await still.getAttribute('fetchpriority'), 'high');
+      assert.equal(requests.filter(p => p.includes('under-the-flyover')).length, 1);
+      assert.equal(await page.getByRole('button', {name: /film|play video/i}).count(), 0);
+    }
+  }
+  assert.deepEqual(requests.filter(p => /hero-film|\.(mp4|webm|m3u8)$/i.test(p)), []);
+  await page.close();
+  console.log('PASS static hero, sitemap, canonicals, social images and', chats, 'direct WhatsApp links');
+}
 
 async function portfolio(page) {
   const filters = ['all', ...new Set(data.flatMap(p => p.categories))];

@@ -1,0 +1,38 @@
+/* Loaded only on the film-enabled homepage. The still stays under the clip. */
+video.hero__photo { pointer-events: none; opacity: 0; }
+video.hero__photo.is-playing { opacity: 1; }
+
+.hero-film {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: var(--ink);
+  color: var(--paper);
+}
+.hero-film::before {
+  content: "";
+  border: 8px solid transparent;
+  border-left: 13px solid currentColor;
+  border-right: none;
+  margin-left: 3px;
+}
+.hero-film[data-playing]::before {
+  height: 16px;
+  width: 13px;
+  margin-left: 0;
+  border: 0;
+  border-inline: 4px solid currentColor;
+}
+.hero-film:is(:hover, :focus-visible) { color: var(--lime); }
+@media (width > 47.5em) {
+  .hero__credit { position: relative; }
+  .hero-film { right: 0; }
+  .hero-film:not([hidden]) + .barcode { visibility: hidden; }
+}
+@media (max-width: 47.5em) {
+  .hero-film { top: 20px; left: var(--gutter); }
+}
