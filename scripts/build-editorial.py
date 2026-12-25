@@ -306,6 +306,7 @@ def archive():
 
 def screenshot(im, i, category='', wide=False):
     cover = i == 1
+    cover_label = im.get('cover_label', category)
     css = 'case-overview' if cover else 'shot'
     if im['width'] < 600:
         css += ' shot--mobile'
@@ -321,7 +322,7 @@ def screenshot(im, i, category='', wide=False):
           <div class="art"{'' if cover else ' data-reveal'}>{photo(im, eager=cover, sizes=size)}</div>
           <span class="shot-meta">
             <span class="mono">{i:02} / {e(im['caption'])}</span>
-            {f'<span class="mono shot-category">{e(category)}</span>' if cover else ''}
+            {f'<span class="mono shot-category">{e(cover_label)}</span>' if cover else ''}
             <span class="open-shot">Open full size{ARROW}</span>
           </span>
         </a>

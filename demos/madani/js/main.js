@@ -1,211 +1,212 @@
-(function () {
+/* Madani's static content remains usable without these enhancements. */
+(() => {
   'use strict';
+  const select = selector => document.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ------------------------------------------------------------------ *
-   * Toast (used for concept-demo notices on inert actions)
-   * ------------------------------------------------------------------ */
-  var toastEl = document.querySelector('[data-toast]');
-  var toastTimer = null;
-
-  function showToast(message) {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.classList.add('is-visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.classList.remove('is-visible');
-    }, 4200);
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Header: elevate on scroll
-   * ------------------------------------------------------------------ */
-  var header = document.querySelector('.site-header');
-  if (header) {
-    var onScroll = function () {
-      header.classList.toggle('is-scrolled', window.scrollY > 12);
+  // Keep bookmarks to the two former sections that now exist only as pages.
+  if (document.body.classList.contains('page-home')) {
+    const followBookmark = () => {
+      if (location.hash === '#careers') location.replace('/demos/madani/careers/');
+      if (location.hash === '#contact') location.replace('/demos/madani/contact/#enquiry');
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    followBookmark();
+    window.addEventListener('hashchange', followBookmark);
   }
 
-  /* ------------------------------------------------------------------ *
-   * Mobile menu
-   * ------------------------------------------------------------------ */
-  var menuToggle = document.querySelector('[data-menu-toggle]');
-  var mobileMenu = document.querySelector('[data-mobile-menu]');
-
-  function closeMenu() {
-    if (!mobileMenu) return;
-    mobileMenu.classList.remove('is-open');
-    if (header) header.classList.remove('is-open');
-    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('menu-open');
-  }
-
-  function openMenu() {
-    if (!mobileMenu) return;
-    mobileMenu.classList.add('is-open');
-    if (header) header.classList.add('is-open');
-    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('menu-open');
-  }
-
-  if (menuToggle && mobileMenu) {
-    menuToggle.addEventListener('click', function () {
-      var isOpen = mobileMenu.classList.contains('is-open');
-      if (isOpen) { closeMenu(); } else { openMenu(); }
+  const menu = select('#site-menu');
+  const toggle = select('.menu-toggle');
+  if (menu.showModal) {
+    document.documentElement.classList.add('has-menu');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      menu.showModal();
+      toggle.setAttribute('aria-expanded', 'true');
     });
-
-    mobileMenu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', closeMenu);
+    menu.addEventListener('click', event => {
+      if (event.target.closest('a,button') || event.clientX < menu.getBoundingClientRect().left) menu.close();
     });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeMenu();
+    menu.addEventListener('close', () => toggle.setAttribute('aria-expanded', 'false'));
+    matchMedia('(min-width: 72.5em)').addEventListener('change', event => {
+      if (event.matches && menu.open) menu.close();
     });
+    window.addEventListener('pagehide', () => menu.close());
   }
 
-  /* ------------------------------------------------------------------ *
-   * Active nav link on scroll
-   * ------------------------------------------------------------------ */
-  var navLinks = document.querySelectorAll('.primary-nav .nav-link');
-  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
-
-  if (navLinks.length && sections.length && 'IntersectionObserver' in window) {
-    var sectionObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          var id = entry.target.getAttribute('id');
-          navLinks.forEach(function (link) {
-            var match = link.getAttribute('href') === '#' + id;
-            link.classList.toggle('is-active', match);
-            if (match) { link.setAttribute('aria-current', 'page'); }
-            else { link.removeAttribute('aria-current'); }
-          });
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-    );
-    sections.forEach(function (section) { sectionObserver.observe(section); });
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Scroll reveal
-   * ------------------------------------------------------------------ */
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    var revealTargets = document.querySelectorAll('[data-reveal], [data-reveal-group]');
-    var revealObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.14, rootMargin: '0px 0px -60px 0px' }
-    );
-    revealTargets.forEach(function (el) { revealObserver.observe(el); });
-  } else {
-    document.querySelectorAll('[data-reveal], [data-reveal-group]').forEach(function (el) {
-      el.classList.add('is-visible');
-    });
-  }
-
-  /* ------------------------------------------------------------------ *
-   * Project filter
-   * ------------------------------------------------------------------ */
-  var filterButtons = document.querySelectorAll('[data-filter]');
-  var projectCards = document.querySelectorAll('[data-project-category]');
-  var projectGrid = document.querySelector('[data-project-grid]');
-
-  filterButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      filterButtons.forEach(function (b) { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
-      btn.classList.add('is-active');
-      btn.setAttribute('aria-pressed', 'true');
-
-      var filter = btn.getAttribute('data-filter');
-      var visibleCount = 0;
-
-      projectCards.forEach(function (card) {
-        var match = filter === 'all' || card.getAttribute('data-project-category') === filter;
-        card.style.display = match ? '' : 'none';
-        if (match) visibleCount += 1;
+  // The opening photograph stays in place until a visitor requests another view.
+  const gallery = select('.gallery-controls');
+  if (gallery) {
+    const scene = select('.hero-scene');
+    const meter = select('.meter');
+    const extra = select('#extra-scenes');
+    const slides = [scene.querySelector('img'), ...extra.content.querySelectorAll('img')];
+    let position = 0;
+    gallery.hidden = false;
+    gallery.addEventListener('click', event => {
+      const button = event.target.closest('[data-step]');
+      if (!button) return;
+      position = (position + Number(button.dataset.step) + slides.length) % slides.length;
+      const next = slides[position];
+      if (!next.isConnected) {
+        next.loading = 'eager';
+        scene.append(next);
+      }
+      slides.forEach(photo => {
+        photo.classList.toggle('active', photo === next);
+        photo.setAttribute('aria-hidden', String(photo !== next));
       });
-
-      if (projectGrid) {
-        projectGrid.setAttribute('data-empty', visibleCount === 0 ? 'true' : 'false');
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------ *
-   * Apply Now: scroll to contact form and pre-fill the enquiry
-   * ------------------------------------------------------------------ */
-  var messageField = document.getElementById('contact-message');
-  var officeField = document.getElementById('contact-office');
-
-  document.querySelectorAll('[data-apply-role]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var role = btn.getAttribute('data-apply-role');
-      var location = btn.getAttribute('data-apply-location') || '';
-
-      if (messageField) {
-        messageField.value = 'I would like to apply for the ' + role + ' position' + (location ? ' (' + location + ')' : '') + '. Please let me know the next steps.';
-      }
-      if (officeField && (location.indexOf('BN') !== -1 || location.indexOf('Brunei') !== -1)) {
-        officeField.value = 'brunei';
-      }
-
-      var contactSection = document.getElementById('contact');
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-      if (messageField) {
-        setTimeout(function () { messageField.focus(); }, prefersReducedMotion ? 0 : 500);
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------ *
-   * Concept-demo inert actions: WhatsApp CTA + social icons
-   * ------------------------------------------------------------------ */
-  document.querySelectorAll('[data-demo-inert]').forEach(function (el) {
-    el.addEventListener('click', function (event) {
-      event.preventDefault();
-      showToast(el.getAttribute('data-demo-inert') || 'This is a concept demo — this action is not connected to a live service.');
-    });
-  });
-
-  /* ------------------------------------------------------------------ *
-   * Contact form: no backend, honest inline confirmation
-   * ------------------------------------------------------------------ */
-  var contactForm = document.querySelector('[data-contact-form]');
-  var formStatus = document.querySelector('[data-form-status]');
-
-  if (contactForm) {
-    contactForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (!contactForm.reportValidity()) return;
-
-      if (formStatus) {
-        formStatus.textContent = 'This is a concept demo — your message was not sent anywhere. In a live deployment, this form would reach Madani Sdn. Bhd. directly.';
-        formStatus.classList.add('is-visible');
-      }
-      contactForm.reset();
+      meter.querySelector('b').textContent = String(position + 1).padStart(2, '0');
+      meter.style.setProperty('--position', position * 100 + '%');
+      select('[data-photo-status]').textContent = (position + 1) + ' of ' + slides.length + '. ' + next.alt;
     });
   }
 
-  /* ------------------------------------------------------------------ *
-   * Footer year
-   * ------------------------------------------------------------------ */
-  var yearEl = document.querySelector('[data-year]');
-  if (yearEl) {
-    yearEl.textContent = String(new Date().getFullYear());
+  // Keep filtered views linkable. A direct link to a specific brief takes priority.
+  const filters = select('.filters');
+  if (filters) {
+    const buttons = [...filters.querySelectorAll('[data-filter]')];
+    const projects = [...document.querySelectorAll('[data-project-category]')];
+    const result = select('[data-result-count]');
+    const empty = select('.empty');
+    function showCategory(category) {
+      let count = 0;
+      buttons.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === category));
+      });
+      projects.forEach(project => {
+        project.hidden = category !== 'all' && project.dataset.projectCategory !== category;
+        if (!project.hidden) count++;
+      });
+      empty.hidden = count > 0;
+      result.textContent = count + (count === 1 ? ' project concept' : ' project concepts');
+    }
+    function updateFilter(category) {
+      showCategory(category);
+      const url = new URL(location.href);
+      url.hash = '';
+      if (category === 'all') url.searchParams.delete('filter');
+      else url.searchParams.set('filter', category);
+      history.replaceState(null, '', url);
+    }
+    function readFilter() {
+      const key = new URLSearchParams(location.search).get('filter');
+      const target = projects.find(project => '#' + project.id === location.hash);
+      const valid = buttons.some(button => button.dataset.filter === key);
+      showCategory(valid && (!target || target.dataset.projectCategory === key) ? key : 'all');
+    }
+    buttons.forEach(button => button.addEventListener('click', () => updateFilter(button.dataset.filter)));
+    select('[data-reset-filter]').addEventListener('click', () => {
+      updateFilter('all');
+      buttons[0].focus();
+    });
+    filters.hidden = false;
+    readFilter();
+    window.addEventListener('hashchange', readFilter);
+  }
+
+  // The demo has no endpoint, named controls, browser storage or live submission.
+  const form = select('[data-contact-form]');
+  if (form) {
+    const service = select('#service');
+    const role = select('#role');
+    const office = select('#office');
+    const notes = select('#requirements');
+    const prompt = select('label[for="requirements"]');
+    const originalPlaceholder = notes.placeholder;
+    const preview = select('.preview');
+    const list = preview.querySelector('dl');
+    const status = select('[data-form-status]');
+
+    function updateService() {
+      const careers = service.value === 'careers';
+      select('#role-field').hidden = !careers;
+      role.disabled = !careers;
+      if (!careers) role.value = '';
+      select('#enquiry-title').textContent = careers ? 'Career enquiry' : 'Corporate enquiry';
+      prompt.textContent = careers ? 'Career enquiry *' : 'Project requirements *';
+      notes.placeholder = careers ? 'Ask a question about a sample role or development pathway.' : originalPlaceholder;
+    }
+
+    function setRegion() {
+      const region = role.selectedOptions[0]?.dataset.region;
+      if (region) office.value = region;
+    }
+
+    // Only existing options may be selected. No free text is read from the URL.
+    const query = new URLSearchParams(location.search);
+    const requestedRole = query.get('role');
+    const requestedService = query.get('service');
+    if (requestedRole && [...role.options].some(option => option.value === requestedRole)) {
+      service.value = 'careers';
+      role.value = requestedRole;
+      setRegion();
+    } else if ([...service.options].some(option => option.value === requestedService)) {
+      service.value = requestedService;
+    }
+    updateService();
+    service.addEventListener('change', updateService);
+    role.addEventListener('change', setRegion);
+    form.addEventListener('input', () => {
+      notes.setCustomValidity(notes.value && !notes.value.trim() ? 'Enter your enquiry.' : '');
+      status.textContent = '';
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      list.replaceChildren();
+      form.querySelectorAll('input, textarea, select').forEach(control => {
+        if (control.disabled || !control.value.trim()) return;
+        const row = document.createElement('div');
+        const label = document.createElement('dt');
+        const value = document.createElement('dd');
+        label.textContent = control.labels[0].firstChild.textContent.replace(' *', '').trim();
+        value.textContent = control.selectedOptions ? control.selectedOptions[0].text : control.value.trim();
+        row.append(label, value);
+        list.append(row);
+      });
+      form.hidden = true;
+      preview.hidden = false;
+      preview.querySelector('h3').focus();
+    });
+
+    function edit() {
+      preview.hidden = true;
+      form.hidden = false;
+      list.replaceChildren();
+      service.focus();
+    }
+    select('[data-edit]').addEventListener('click', edit);
+    select('[data-clear]').addEventListener('click', () => {
+      form.reset();
+      edit();
+    });
+    form.addEventListener('reset', () => {
+      notes.setCustomValidity('');
+      status.textContent = 'Enquiry cleared.';
+      // The reset event runs before the browser restores the controls.
+      service.value = '';
+      updateService();
+    });
+    window.addEventListener('pagehide', () => {
+      form.reset();
+      status.textContent = '';
+      list.replaceChildren();
+      preview.hidden = true;
+      form.hidden = false;
+    });
+    form.querySelector('fieldset').disabled = false;
+  }
+
+  if (!motion.matches && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const item = entry.target;
+        item.classList.add('arrive');
+        item.addEventListener('animationend', () => item.classList.remove('arrive'), {once: true});
+        observer.unobserve(item);
+      });
+    });
+    document.querySelectorAll('[data-reveal]').forEach(item => observer.observe(item));
   }
 })();

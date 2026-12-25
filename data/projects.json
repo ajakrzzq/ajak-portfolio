@@ -8,21 +8,22 @@
     ],
     "type": "Independent concept",
     "industry": "Corporate / Oil & Gas",
-    "overview": "A professional corporate website designed to present Madani's engineering and energy capabilities with a stronger digital presence.",
+    "overview": "An eight-page website concept for an oil and gas engineering company in Malaysia and Brunei.",
     "disclosure": "",
-    "challenge": "Create a professional digital presence that clearly communicates Madani's engineering and energy capabilities, and presents the business with a credible corporate identity to clients, partners and candidates.",
-    "direction": "The homepage pairs a photo of refinery infrastructure with a confident headline and two direct paths — Explore Our Services or Talk to Us — for visitors who arrive already knowing what they need. A near-navy backdrop with a single emerald accent runs consistently through the logo mark, buttons and category badges, reading as safe, technical and credible. Deeper pages extend the same structure so services, projects and industries stay easy to scan on any device.",
+    "challenge": "Procurement teams need to compare services and understand a project’s scope. Candidates need to find the right role and location. The original single page put both journeys in one long scroll.",
+    "direction": "A photograph of an offshore platform at sunset sets the palette for Madani. Midnight navy frames the photography, and champagne gold draws attention to the next step. Each service leads to a tailored enquiry, while a separate careers section gives candidates a direct route to the roles.",
     "images": [
       {
         "src": "images/projects/oilgas/oilgas-home-clean.jpg",
-        "alt": "Madani Sdn. Bhd. corporate website homepage with the headline 'Powering Malaysia & Brunei's Energy Future' over refinery photography",
+        "alt": "Madani homepage with an offshore platform at sunset and links to capabilities and corporate enquiries",
         "caption": "Website overview",
-        "width": 1344,
-        "height": 423,
+        "cover_label": "Open full size",
+        "width": 1440,
+        "height": 794,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-home-clean-640.webp",
-            "width": 639
+            "width": 640
           },
           {
             "src": "images/projects/oilgas/oilgas-home-clean-1280.webp",
@@ -32,10 +33,10 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-projects.jpg",
-        "alt": "Madani Sdn. Bhd. projects page with filterable case study cards for Oil & Gas, Marine and Industrial work",
+        "alt": "Project filters and the proposed scope of a refinery equipment supply concept in Port Dickson",
         "caption": "Projects",
-        "width": 1335,
-        "height": 603,
+        "width": 1440,
+        "height": 955,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-projects-640.webp",
@@ -49,14 +50,14 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-services.jpg",
-        "alt": "Madani Sdn. Bhd. services page listing engineering, procurement, construction and fabrication",
+        "alt": "Service directory with separate engineering and procurement descriptions and enquiry links",
         "caption": "Services",
-        "width": 1326,
-        "height": 612,
+        "width": 1440,
+        "height": 867,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-services-640.webp",
-            "width": 639
+            "width": 640
           },
           {
             "src": "images/projects/oilgas/oilgas-services-1280.webp",
@@ -66,10 +67,10 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-about.jpg",
-        "alt": "Madani Sdn. Bhd. about page describing the company's history and regional presence across Malaysia and Brunei",
+        "alt": "About Us banner and company introduction with engineers at sea and in a workshop",
         "caption": "About",
-        "width": 1346,
-        "height": 611,
+        "width": 1440,
+        "height": 1080,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-about-640.webp",
@@ -83,10 +84,10 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-industries.jpg",
-        "alt": "Madani Sdn. Bhd. industries page showcasing Oil & Gas, Marine and Petrochemical sectors",
+        "alt": "Industries page with an offshore platform and an overview of oil and gas facilities",
         "caption": "Industries",
-        "width": 1344,
-        "height": 609,
+        "width": 1440,
+        "height": 1080,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-industries-640.webp",
@@ -100,10 +101,10 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-careers.jpg",
-        "alt": "Madani Sdn. Bhd. careers page listing open positions with location and employment type",
+        "alt": "Illustrative vacancies with the sample field service engineer role expanded",
         "caption": "Careers",
-        "width": 1340,
-        "height": 519,
+        "width": 1440,
+        "height": 835,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-careers-640.webp",
@@ -117,14 +118,14 @@
       },
       {
         "src": "images/projects/oilgas/oilgas-contact.jpg",
-        "alt": "Madani Sdn. Bhd. contact page with office details for Malaysia and Brunei and an enquiry form",
+        "alt": "Malaysia and Brunei locations beside a demonstration corporate enquiry form",
         "caption": "Contact",
-        "width": 1342,
-        "height": 611,
+        "width": 1440,
+        "height": 1030,
         "responsive": [
           {
             "src": "images/projects/oilgas/oilgas-contact-640.webp",
-            "width": 639
+            "width": 640
           },
           {
             "src": "images/projects/oilgas/oilgas-contact-1280.webp",
@@ -134,11 +135,11 @@
       }
     ],
     "features": [
-      "Corporate Visual System — a navy backdrop with a single emerald accent used consistently across the logo, buttons and badges",
-      "Structured Service Presentation — engineering, procurement, construction and fabrication laid out with icons and short descriptions",
-      "Filterable Project Case Cards tagged by category, location and year",
-      "Clear Contact Journey — a fixed \"Get in Touch\" CTA and a dedicated enquiry form with office details",
-      "Responsive Website — full navigation, careers listings and case studies laid out cleanly across desktop and mobile"
+      "Groups six proposed services into three engineering disciplines.",
+      "Links each industry to the engineering services it needs.",
+      "Filters illustrative projects by sector and expands the proposed scope in place.",
+      "Shows the responsibilities and location for each sample vacancy.",
+      "Preselects a service or role and lets visitors review a sample enquiry on their own device."
     ],
     "demo": "demos/madani/",
     "source_metadata": {
