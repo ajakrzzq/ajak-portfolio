@@ -34,6 +34,29 @@ async function checkPage(p, route, width, titles, descriptions) {
     }));
     const doc = document.documentElement;
     const issues = [];
+    const image = document.querySelector('main img');
+    const meta = property => document.querySelector('meta[property="og:image' + property + '"]').content;
+    const social = new URL(meta(''));
+    if (social.protocol !== 'https:' || !social.pathname.endsWith(image.getAttribute('src')) ||
+        meta(':width') !== image.getAttribute('width') || meta(':height') !== image.getAttribute('height') ||
+        !meta(':alt').trim()) issues.push('Invalid social image metadata');
+
+    // Axe's text checks do not cover the current-page underline.
+    const current = document.querySelector('.navigation [aria-current="page"]');
+    if (current.offsetWidth) {
+      const line = getComputedStyle(current, '::after');
+      const luminance = rgb => {
+        const channels = rgb.match(/[\d.]+/g).slice(0, 3).map(value => value / 255)
+          .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+        return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+      };
+      const bg = luminance(getComputedStyle(current.closest('header')).backgroundColor);
+      const fg = luminance(line.backgroundColor);
+      const ratio = (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
+      if (line.content === 'none' || !parseFloat(line.height) || line.backgroundColor.startsWith('rgba') ||
+          new DOMMatrix(line.transform === 'none' ? undefined : line.transform).a === 0 || ratio < 3)
+        issues.push('Missing or low contrast current-page underline');
+    }
     if (doc.scrollWidth > doc.clientWidth + 1) issues.push('Horizontal page overflow');
     for (const el of document.querySelectorAll('a,button,select,input,textarea,summary,h1,h2,h3,p,label')) {
       const r = el.getBoundingClientRect();
@@ -70,6 +93,9 @@ async function checkPage(p, route, width, titles, descriptions) {
     assert(await p.locator('#site-menu').isVisible());
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     assert.equal(await p.locator('#site-menu nav a').count(), 8);
+    const active = p.locator('#site-menu nav a[aria-current="page"]');
+    assert.equal(await active.getAttribute('href'), root + route);
+    assert(await active.evaluate(el => getComputedStyle(el).textDecorationLine.includes('underline')));
     assert(await p.evaluate(() => document.activeElement.closest('dialog') !== null));
     if (!route) await accessibility(p, label + ' open menu');
     await p.keyboard.press('Escape');
@@ -112,6 +138,20 @@ async function checkPage(p, route, width, titles, descriptions) {
 }
 
 async function enquiry(p, label) {
+  const wide = await p.evaluate(() => matchMedia('(min-width: 42em)').matches);
+  const officeLink = '#offices .text-link';
+  const order = ['#service', '#office', '#contact-name', '#company', '#email', '#phone',
+                 '#requirements', '[type=submit]', '[type=reset]'];
+  if (wide) order.unshift(officeLink);
+  else order.push(officeLink);
+  await p.locator('.crumbs a').focus();
+  for (const selector of order) {
+    await p.keyboard.press('Tab');
+    assert(await p.locator(selector).evaluate(el => el === document.activeElement), label + ' Tab to ' + selector);
+  }
+  await p.keyboard.press('Shift+Tab');
+  assert(await p.locator(order[order.length - 2]).evaluate(el => el === document.activeElement), label + ' reverse Tab');
+
   const requestLog = [];
   const track = request => requestLog.push(request.url());
   p.on('request', track);
@@ -171,6 +211,18 @@ async function enquiry(p, label) {
       });
       const titles = new Set(), descriptions = new Set();
       for (const route of routes) await checkPage(p, route, width, titles, descriptions);
+      // Exercise the previously interrupted links with motion enabled and the error listeners attached.
+      if (width === 390 || width === 1440) {
+        await p.emulateMedia({reducedMotion: 'no-preference'});
+        for (const dest of ['', 'services/', 'projects/', 'about/', 'careers/', 'contact/']) {
+          const mobile = await p.locator('.menu-toggle').isVisible();
+          if (mobile) await p.locator('.menu-toggle').click();
+          const nav = mobile ? '#site-menu nav' : '.navigation';
+          await p.locator(nav + ' a[href="' + root + dest + '"]').click();
+          await p.waitForURL(origin + root + dest);
+          assert(await p.locator('h1').isVisible());
+        }
+      }
       await p.close();
     }
   } finally {

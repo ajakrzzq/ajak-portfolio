@@ -107,6 +107,25 @@
   // The demo has no endpoint, named controls, browser storage or live submission.
   const form = select('[data-contact-form]');
   if (form) {
+    // Match the reading and Tab order to the layout without moving the form or its values.
+    const offices = select('#offices');
+    const enquiry = select('#enquiry');
+    const layout = enquiry.parentElement;
+    const wide = matchMedia('(min-width: 42em)');
+    function syncContactOrder() {
+      const before = wide.matches ? enquiry : null;
+      if (offices.nextElementSibling === before) return;
+      if (layout.moveBefore) {
+        layout.moveBefore(offices, before);
+      } else {
+        const focused = document.activeElement;
+        layout.insertBefore(offices, before);
+        if (offices.contains(focused)) focused.focus({preventScroll: true});
+      }
+    }
+    syncContactOrder();
+    wide.addEventListener('change', syncContactOrder);
+
     const service = select('#service');
     const role = select('#role');
     const office = select('#office');

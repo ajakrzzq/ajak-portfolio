@@ -24,6 +24,8 @@ The Madani entry in `data/projects.json` supplies the portfolio case study. Keep
 
 ## Assets
 
+Open Graph uses the public, revision-pinned copies of the eight masthead photographs so social crawlers can fetch the images even while a preview requires sign-in. If a masthead image changes, update `PHOTO_REVISION` in `build.py` to a public commit containing the new file, rebuild, and verify each image URL. The pages load their visible images locally.
+
 [Manrope](https://github.com/googlefonts/manrope) is the Latin variable WOFF2 from Fontsource, with its [OFL licence](../../demos/madani/fonts/OFL-Manrope.txt). Inter reuses the [portfolio font](../../fonts/OFL-Inter.txt). The mark and engineering icons are local SVGs.
 
 The following [Pexels photographs](https://www.pexels.com/license/) are illustrative. They do not identify Madani personnel, facilities or contracts. The list includes higher-resolution versions of the original equipment, terminal, platform, processing and team photographs. Where present, `-small` is the responsive version of the same source.

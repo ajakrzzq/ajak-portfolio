@@ -23,6 +23,7 @@
   --ink: #0c1c2e;
   --text: #475969;
   --line: #d7dfe4;
+  --control-border: #788996;
   --display: Manrope, Inter, sans-serif;
   --gutter: clamp(1.25rem, 6.7vw, 8rem);
   --header: 4.5rem;
@@ -197,7 +198,7 @@ p { color: var(--text); }
   position: absolute;
   inset: auto 0 .1rem;
   height: 2px;
-  background: var(--gold);
+  background: var(--bronze);
   transform-origin: left;
   transform: scaleX(0);
   transition: transform .3s var(--ease);
@@ -235,6 +236,7 @@ html:has(#site-menu[open]) { overflow: hidden; }
   border-top: 1px solid var(--line);
 }
 #site-menu nav a[aria-current], #site-menu nav a:hover { color: var(--bronze); }
+#site-menu nav a[aria-current] { text-decoration: underline; text-underline-offset: .25em; }
 #site-menu nav .icon { color: var(--bronze); width: 1rem; }
 #site-menu .btn { margin-block: 1.25rem 1rem; width: 100%; }
 .portfolio-link { min-height: 2.75rem; gap: .65rem; font-size: .825rem; }
@@ -576,7 +578,7 @@ details[open] > summary .icon { rotate: 45deg; }
 .filters button {
   min-height: 2.95rem;
   padding: .65rem 1.4rem;
-  border: 1px solid #a8b4c0;
+  border: 1px solid var(--control-border);
   font-size: .9rem;
   font-weight: 550;
   transition: color .2s, background .2s, border-color .2s;
@@ -641,7 +643,7 @@ label span { color: var(--text); font-weight: 400; }
 input, textarea, select {
   appearance: none;
   background-color: white;
-  border: 1px solid #8696a3;
+  border: 1px solid var(--control-border);
   border-radius: 0;
   font-size: 1rem;
   line-height: 1.5;
@@ -661,12 +663,12 @@ select { padding-right: 2.55rem; text-overflow: ellipsis; }
 .preview dl { margin-top: 1.5rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .preview dd { white-space: pre-line; }
 @media (min-width: 42em) {
+  #offices { order: -1; }
   .form-grid { grid-template-columns: 1fr 1fr; }
   .form-area { padding: clamp(1.6rem, 3.35vw, 3.75rem); background: var(--paper); }
   .contact-layout { padding-top: clamp(3.75rem, 5.25vw, 6rem); }
 }
 @media (max-width: 41.99em) {
-  #offices { order: 1; }
   .form-area { padding-bottom: 3rem; border-bottom: 1px solid var(--line); }
   .preview dl div { grid-template-columns: 1fr; }
 }
@@ -787,6 +789,7 @@ select { padding-right: 2.55rem; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   #site-menu[open] { animation: enter-menu .3s var(--ease); }
+  /* Keep entrances local to each page so links never need a cross-document snapshot. */
   .hero h1 span, .banner h1 { animation: rise .7s var(--ease) both; }
   .hero h1 span + span { animation-delay: .1s; }
   .hero h1 em { animation: rise .7s .18s var(--ease) both; }
@@ -796,8 +799,6 @@ select { padding-right: 2.55rem; text-overflow: ellipsis; }
   .arrive { animation: rise .65s var(--ease) both; }
   .picture.arrive { animation-name: uncover; }
   .arrive:focus-within { animation: none; }
-  @view-transition { navigation: auto; }
-  ::view-transition-group(root) { animation-duration: .2s; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

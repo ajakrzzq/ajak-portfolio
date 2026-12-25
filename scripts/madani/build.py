@@ -9,6 +9,10 @@ BASE = '/demos/madani'
 OUTPUT = HERE.parents[1] / BASE.lstrip('/')
 BRAND = 'Madani Sdn. Bhd.'
 
+# Share the approved images without requiring access to a protected preview.
+PHOTO_REVISION = '1b783cb209b63573c0f42e869f23d87654c2aae6'
+SOCIAL_IMAGES = f'https://raw.githubusercontent.com/ajakrzzq/ajak-portfolio/{PHOTO_REVISION}{BASE}/images'
+
 # Navigation labels, masthead photograph, page summary and search description.
 PAGES = {
     'home': ('Home', 'platform-sunset', '',
@@ -182,9 +186,11 @@ def render(slug, content):
     guard = ('<meta http-equiv="Content-Security-Policy" content="form-action \'none\'; '
              'connect-src \'none\'; base-uri \'none\'">' if slug == 'contact' else '')
     layout = Template((HERE / 'layout.html').read_text(encoding='utf-8'))
+    width, height, _, alt = PHOTOS[image]
     html = layout.substitute(
         slug=slug, base=BASE, title=escape(title), description=escape(description), guard=guard,
-        image=image, brand=brand, navigation=nav(slug, PAGES), mobile=nav(slug, PAGES, True),
+        social_image=f'{SOCIAL_IMAGES}/{image}.webp', width=width, height=height, alt=escape(alt),
+        brand=brand, navigation=nav(slug, PAGES), mobile=nav(slug, PAGES, True),
         company=nav(slug, ['home', 'about', 'careers', 'contact']),
         expertise=nav(slug, ['services', 'projects', 'industries', 'hse-quality']),
         arrow=icon(), back=icon('arrow', 'back'), diagonal=icon('diagonal'), plus=icon('plus'),
@@ -229,7 +235,7 @@ def home():
     <div class="hero-copy">
       <p class="label">Oil &amp; Gas Engineering</p>
       <h1 id="hero-title"><span>Engineering Excellence.</span> <span>Built for the <em>Energy Future.</em></span></h1>
-      <p class="lead">Engineering, procurement and construction services for the oil and gas sector across Malaysia and Brunei.</p>
+      <p class="lead">Proposed engineering, procurement and construction services for the oil and gas sector in Malaysia and Brunei.</p>
       <div class="actions">
         {link(url('services'), 'Explore Our Capabilities', 'btn btn-gold')}
         {link(url('contact') + '#enquiry', 'Corporate Enquiry', 'btn btn-outline', 'diagonal')}
@@ -251,7 +257,7 @@ def home():
   <div class="copy" data-reveal>
     <p class="label">About Madani</p>
     <h2 id="intro-title">Engineering across Malaysia and Brunei</h2>
-    <p>Madani Sdn. Bhd. brings design, procurement and site teams together. The work spans the life of an energy facility, from specifying new equipment to planning a maintenance shutdown.</p>
+    <p>The Madani concept would bring design, procurement and site teams together. Their work could range from selecting equipment for a new facility to planning a maintenance shutdown.</p>
     {link(url('about'), 'About Us')}
   </div>
   <div class="picture corner" data-reveal>
@@ -262,7 +268,7 @@ def home():
 <section class="capabilities dark section" id="services" aria-labelledby="cap-title">
   <div class="wrap">
     <div class="section-head">
-      <div><p class="label">What we do</p><h2 id="cap-title">Core capabilities</h2></div>
+      <div><p class="label">Proposed scope</p><h2 id="cap-title">Core capabilities</h2></div>
       {link(url('services'), 'All Services')}
     </div>
     <div class="grid-3" data-reveal>{capabilities}
@@ -272,7 +278,7 @@ def home():
 
 <section class="wrap section industries" id="industries" aria-labelledby="sector-title">
   <div class="section-head">
-    <div><p class="label">Our sectors</p><h2 id="sector-title">Industries we serve</h2></div>
+    <div><p class="label">Sector focus</p><h2 id="sector-title">Target industries</h2></div>
     {link(url('industries'), 'Explore Industries')}
   </div>
   <div class="grid-3" data-reveal>{sectors}
@@ -310,7 +316,7 @@ def about():
     <p class="label">Company overview</p>
     <h2>From the drawing board to the plant floor</h2>
     <p>The Madani Sdn. Bhd. concept starts in Port Dickson, Negeri Sembilan, with a project team that combines engineering, purchasing and site coordination.</p>
-    <p>A choice made at the design stage can affect how a part is delivered, installed and maintained. Our approach brings those questions forward, while there is still time to change the specification.</p>
+    <p>A choice made at the design stage can affect how a part is delivered, installed and maintained. The proposed approach addresses those questions while there is still time to change the specification.</p>
     {link(url('services'), 'Explore Our Services')}
   </div>
   <div class="picture corner" data-reveal>{photo('engineer', sizes='(min-width: 900px) 47vw, 95vw')}</div>
@@ -345,9 +351,9 @@ def about():
   <div class="wrap split">
     <div class="picture" data-reveal>{photo('marine')}</div>
     <div class="section copy">
-      <p class="label">Regional presence</p>
+      <p class="label">Regional focus</p>
       <h2 id="region-title">Malaysia &amp; Brunei</h2>
-      <p>The regional model pairs a Malaysian base in Port Dickson with a Brunei office in Bandar Seri Begawan. These locations illustrate how onshore and offshore enquiries could be coordinated across the two markets.</p>
+      <p>The proposed model pairs a Malaysian base in Port Dickson with a Brunei office in Bandar Seri Begawan. These locations illustrate how onshore and offshore enquiries could be coordinated across the two markets.</p>
       {link(url('contact') + '#offices', 'Regional Office Guide')}
     </div>
   </div>
@@ -540,14 +546,6 @@ def contact():
                     for region in ['brunei' if 'Brunei' in place else 'malaysia'])
     return f'''
 <div class="wrap section contact-layout">
-  <section id="offices" aria-labelledby="office-title">
-    <p class="label">Malaysia &amp; Brunei</p>
-    <h2 id="office-title">Regional offices</h2>
-    <p>These locations illustrate the regional structure of the concept. They are not verified contact addresses.</p>
-    <div class="office">{icon('pin')}<div><h3>Malaysia</h3><p>Port Dickson, Negeri Sembilan</p></div></div>
-    <div class="office">{icon('pin')}<div><h3>Brunei</h3><p>Bandar Seri Begawan</p></div></div>
-    {link(url('careers') + '#roles', 'Explore Sample Roles')}
-  </section>
   <section id="enquiry" class="form-area" aria-labelledby="enquiry-title">
     <h2 id="enquiry-title">Corporate enquiry</h2>
     <p class="demo-note" id="demo-note"><strong>Demo only.</strong> Use fictional details. Your preview stays on this page. Nothing is saved or sent to Madani.</p>
@@ -612,6 +610,14 @@ def contact():
       </div>
     </div>
     <p class="sr" data-form-status role="status"></p>
+  </section>
+  <section id="offices" aria-labelledby="office-title">
+    <p class="label">Malaysia &amp; Brunei</p>
+    <h2 id="office-title">Regional offices</h2>
+    <p>These locations illustrate the regional structure of the concept. They are not verified contact addresses.</p>
+    <div class="office">{icon('pin')}<div><h3>Malaysia</h3><p>Port Dickson, Negeri Sembilan</p></div></div>
+    <div class="office">{icon('pin')}<div><h3>Brunei</h3><p>Bandar Seri Begawan</p></div></div>
+    {link(url('careers') + '#roles', 'Explore Sample Roles')}
   </section>
 </div>'''
 
