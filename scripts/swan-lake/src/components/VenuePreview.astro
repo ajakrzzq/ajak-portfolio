@@ -1,0 +1,122 @@
+---
+import { settings } from '../data/settings';
+import { localize, href, type Lang } from '../data/site';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const venues = settings(lang);
+---
+
+<section class="spaces wrap section" data-reveal>
+  <div class="venue-intro">
+    <div>
+      <p class="label kicker">{t('Venue & décor', 'Lokasi & hiasan')}</p>
+      <h2>
+        {t('The art of', 'Seni mencipta')} <em>{t('atmosphere.', 'suasana.')}</em>
+      </h2>
+    </div>
+    <div>
+      <p class="copy">
+        {t(
+          'A garden at first light, a ballroom after dark. Discover the settings, textures and flowers that make a space feel yours.',
+          'Taman disinari mentari pagi, dewan diterangi cahaya malam. Terokai lokasi, tekstur dan bunga yang mencerminkan peribadi anda.',
+        )}
+      </p>
+      <a class="text-link" href={href(lang, 'venues')}>
+        {t('Explore Venues & Décor', 'Terokai Lokasi & Hiasan')}
+        <Icon name="arrow" size={19} />
+      </a>
+    </div>
+  </div>
+  <div class="spaces-art">
+    {[venues[0], venues[1]].map((venue, i) => (
+      <a href={href(lang, 'venues', '#' + venue.id)}>
+        <div class="frame">
+          <Photo
+            name={i === 0 ? venue.photo : venue.detail}
+            alt=""
+            sizes={i === 0 ? '(max-width:740px) 87vw, 55vw' : '(max-width:740px) 60vw, 27vw'}
+          />
+        </div>
+        <span>
+          {venue.mood}
+          <Icon name="diagonal" size={19} />
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+<style>
+  .spaces {
+    padding-bottom: 0;
+  }
+  .venue-intro,
+  .spaces-art {
+    display: grid;
+    align-items: center;
+  }
+  .venue-intro {
+    grid-template-columns: 52% 39%;
+    gap: 9%;
+    margin-bottom: 55px;
+  }
+  .venue-intro h2 {
+    max-width: 15ch;
+  }
+  .venue-intro .text-link {
+    margin-top: 21px;
+  }
+  .spaces-art {
+    grid-template-columns: 63fr 30fr;
+    gap: 7%;
+    align-items: end;
+  }
+  .spaces-art .frame {
+    aspect-ratio: 1.42;
+  }
+  .spaces-art a:nth-child(2) .frame {
+    aspect-ratio: 1/1.32;
+  }
+  .spaces-art span {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font: italic 450 clamp(25px, 2vw, 42px)/1.15 var(--serif);
+    letter-spacing: -0.02em;
+    margin-top: 19px;
+  }
+  .spaces-art a:hover :global(svg) {
+    transform: translate(2px, -2px);
+  }
+  @media (max-width: 740px) {
+    .venue-intro,
+    .spaces-art {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .venue-intro {
+      margin-bottom: 35px;
+    }
+    .venue-intro h2 {
+      max-width: 14ch;
+    }
+    .spaces-art {
+      gap: 32px;
+    }
+    .spaces-art span {
+      font-size: 23px;
+      margin-top: 13px;
+    }
+    .spaces-art a:nth-child(2) {
+      width: 76%;
+      justify-self: end;
+    }
+    .spaces-art a:nth-child(2) .frame {
+      aspect-ratio: 1.05;
+    }
+  }
+</style>

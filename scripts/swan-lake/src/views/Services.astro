@@ -1,0 +1,73 @@
+---
+import { href, localize, type Lang } from '../data/site';
+import InsideCover from '../components/InsideCover.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import Consultation from '../components/Consultation.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<InsideCover
+  photo="rehearsal"
+  focus="50% 55%"
+  label={t('Planning & styling', 'Perancangan & penggayaan')}
+  start={t('Our', 'Khidmat')}
+  end={t('services.', 'kami.')}
+  copy={t(
+    'Choose a single service or invite us into the entire planning process. We’ll start wherever you are.',
+    'Pilih satu khidmat atau libatkan kami dalam keseluruhan proses. Kami boleh bermula di mana sahaja anda perlukan.',
+  )}
+/>
+<ServiceIndex {lang} />
+<div class="bundle section">
+  <div class="wrap" data-reveal>
+    <div class="frame">
+      <Photo
+        name="ornaments"
+        alt={t('Taper candles and glassware at dinner', 'Lilin dan gelas di meja jamuan')}
+      />
+    </div>
+    <div>
+      <p class="label kicker">{t('Our packages', 'Pakej kami')}</p>
+      <h2>
+        {t('Bring it all', 'Satukan')} <em>{t('together.', 'segalanya.')}</em>
+      </h2>
+      <p class="copy">
+        {t(
+          'Compare three ways to bring your planning, styling and coordination together. We’ll tailor the details and the quotation to your celebration.',
+          'Bandingkan tiga pilihan perancangan, penggayaan dan penyelarasan. Kami menyesuaikan butiran dan sebut harga mengikut majlis anda.',
+        )}
+      </p>
+      <a class="text-link" href={href(lang, 'packages')}>
+        {t('Compare Packages', 'Bandingkan Pakej')}
+        <Icon />
+      </a>
+    </div>
+  </div>
+</div>
+<Consultation {lang} />
+<style>
+  .bundle {
+    background: var(--warm);
+  }
+  .bundle .wrap {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+  }
+  .bundle .frame {
+    aspect-ratio: 1.33;
+  }
+  @media (max-width: 740px) {
+    .bundle .wrap {
+      grid-template-columns: auto;
+      gap: 30px;
+    }
+  }
+</style>

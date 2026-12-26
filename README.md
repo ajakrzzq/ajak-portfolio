@@ -1,6 +1,6 @@
 # ajak.Web · STREET-CODE
 
-**Built Different.** This branch contains the static portfolio for owner review. The site has five main pages, ten case studies and 35 original gallery images. It uses local fonts, HTML, CSS and vanilla JavaScript. There is no application server or runtime package install.
+**Built Different.** This branch contains the static portfolio for owner review. The site has five main pages, eleven case studies and 42 original gallery images. It uses local fonts, HTML, CSS and vanilla JavaScript. There is no application server or runtime package install.
 
 ## Preview
 
@@ -10,7 +10,7 @@ From the repository root, run the following with Python 3.9 or newer.
 python3 scripts/preview.py
 ```
 
-Open [the local preview](http://127.0.0.1:3000/). Use HTTP because the pages use root-relative URLs. The review server binds to port 3000 on all interfaces, serves the site and demo directories, and sends an HTTP header asking crawlers to skip the preview. It leaves the production metadata and sitemap intact.
+Open [the local preview](http://127.0.0.1:3000/). Use HTTP because the pages use root-relative URLs. The review server binds to port 3000 on all interfaces, serves the site and demo directories, and sends an HTTP header asking crawlers to skip the preview. It leaves the production metadata and sitemap intact. Set `PORT` to change the port and `PREVIEW_HOST=127.0.0.1` to bind to the loopback interface.
 
 ## Maintain the site
 
@@ -24,6 +24,7 @@ Open [the local preview](http://127.0.0.1:3000/). Use HTTP because the pages use
 | Archive, case studies, studio pages, contact form and motion | `css/editorial.css` |
 | Accessible menu and WhatsApp draft | `js/script.js` |
 | Work filters, service links and image reveals | `js/editorial.js` |
+| SWAN LAKE source, bilingual demo, screenshots and checks | [SWAN LAKE maintenance guide](scripts/swan-lake/README.md) |
 
 Edit these sources before rebuilding. Generated HTML is checked in so a fresh copy is ready to serve.
 
@@ -36,6 +37,8 @@ git diff --check
 When changing a case, keep its `slug` and `legacy_id` stable. The builder uses both for links. Each original gallery image needs a path, dimensions, caption and alt text. Preserve the matching responsive files and any independent concept disclosure. The first image is the case cover. The builder also refreshes `sitemap.xml`.
 
 The Work archive starts in Index view. Both `/work.html?view=folders` and `/work.html?view=index` work, including the `industry` filter. Old anchors such as `/work.html#oil-gas` select the matching project even when a filter would hide it. The homepage keeps `#selected-work`.
+
+The [Wedding & Lifestyle filter](http://127.0.0.1:3000/work.html?view=folders&industry=Wedding+%26+Lifestyle) leads to [SWAN LAKE](http://127.0.0.1:3000/work/swan-lake/) and its [live demo](http://127.0.0.1:3000/demos/swan-lake/). The seven pages have English and Bahasa Melayu versions.
 
 ## Contact and media
 
@@ -67,6 +70,6 @@ BROWSER=firefox node scripts/verify-playwright.cjs
 BROWSER=webkit node scripts/verify-playwright.cjs
 ```
 
-For a system copy of Chromium, set `BROWSER_PATH` to its executable. To run a subset, append one or more groups such as `release`, `responsive`, `accessibility`, `flows`, `touch`, `text`, `fallback` or `motion`. The `release` group expects the static Founder Edition and checks the sitemap, canonical URLs, social images and direct WhatsApp links. Run the other groups explicitly when testing a film-enabled build. The larger text checks use Chromium’s browser settings. The suite restricts page requests to the local preview and intercepts the WhatsApp handoff. It checks the external demo URL without sending data to it.
+For a system copy of Chromium, set `BROWSER_PATH` to its executable. To run a subset, append one or more groups such as `release`, `responsive`, `accessibility`, `flows`, `wedding`, `touch`, `text`, `fallback` or `motion`. The `release` group expects the static Founder Edition and checks the sitemap, canonical URLs, social images and direct WhatsApp links. Run the other groups explicitly when testing a film-enabled build. The larger text checks use Chromium’s browser settings. The suite restricts page requests to the local preview and intercepts the WhatsApp handoff. It checks the external demo URL without sending data to it.
 
 Review image contrast, the photo crops and keyboard focus visually alongside the automated checks. A browser emulator cannot establish real-device app switching or screen reader behaviour.

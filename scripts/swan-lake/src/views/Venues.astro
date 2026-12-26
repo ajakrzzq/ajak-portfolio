@@ -1,0 +1,307 @@
+---
+import { href, localize, num, type Lang } from '../data/site';
+import { settings } from '../data/settings';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import InsideCover from '../components/InsideCover.astro';
+import Consultation from '../components/Consultation.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const looks = settings(lang);
+---
+
+<InsideCover
+  photo="terrace"
+  focus="50% 65%"
+  label={t('The inspiration book', 'Buku inspirasi')}
+  start={t('Venue &', 'Lokasi &')}
+  end={t('décor.', 'hiasan.')}
+  tall
+  copy={t(
+    'Six ways to set the scene for a celebration, from a lakeside ceremony to a private dinner.',
+    'Enam ilham untuk majlis anda, daripada upacara di tepi tasik hingga jamuan peribadi.',
+  )}
+/>
+<nav class="venue-index wrap" aria-label={t('Jump to a setting', 'Pilih suasana')}>
+  {looks.map((v, i) => (
+    <a href={'#' + v.id}>
+      <span>{num(i + 1)}</span>
+      {v.name}
+    </a>
+  ))}
+</nav>
+<div class="lookbook">
+  {looks.map((v, i) => (
+    <section
+      id={v.id}
+      class:list={['spread', { panoramic: i === 1 || i === 4, reverse: i === 3 || i === 5, paired: i === 2 }]}
+    >
+      <div class="spread-layout" data-reveal>
+        <div class="place-main frame">
+          <Photo
+            name={v.photo}
+            focus={v.focus}
+            sizes={i === 1 || i === 4 ? '100vw' : '(max-width:740px) 87vw, 52vw'}
+            alt={v.caption}
+          />
+        </div>
+        <div class="place-detail frame">
+          <Photo name={v.detail} sizes="(max-width:740px) 38vw, 24vw" />
+        </div>
+        <div class="place-copy">
+          <p class="label">
+            {num(i + 1)} <span></span> {v.mood}
+          </p>
+          <h2>
+            <em>{v.name}</em>
+          </h2>
+          <p class="copy">{v.text}</p>
+          <a
+            class="text-link"
+            aria-label={t('Enquire About This Style — ', 'Tanya Tentang Gaya Ini — ') + v.mood}
+            href={href(lang, 'contact', '?setting=' + v.id)}
+          >
+            {t('Enquire About This Style', 'Tanya Tentang Gaya Ini')}
+            <Icon name="diagonal" size={17} />
+          </a>
+        </div>
+      </div>
+    </section>
+  ))}
+</div>
+<Consultation {lang} />
+<style>
+  .venue-index {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 5vw;
+    margin-block: 52px clamp(70px, 7vw, 125px);
+  }
+  .venue-index a {
+    display: flex;
+    align-items: baseline;
+    gap: 17px;
+    font: 500 clamp(23px, 2vw, 34px)/1.2 var(--serif);
+    letter-spacing: -0.025em;
+    border-bottom: 1px solid var(--line);
+    padding-block: 21px;
+  }
+  .venue-index span {
+    font: 550 11px var(--sans);
+    letter-spacing: 0.08em;
+    color: var(--earth);
+  }
+  .venue-index a:hover {
+    color: var(--earth);
+  }
+  .spread {
+    margin-bottom: var(--space);
+  }
+  .spread-layout {
+    display: grid;
+    width: var(--wrap);
+    margin: auto;
+    grid-template-columns: 54fr 38fr;
+    grid-template-rows: auto auto;
+    column-gap: 8%;
+    row-gap: clamp(30px, 3.5vw, 66px);
+    align-items: center;
+  }
+  .place-main {
+    height: 100%;
+    grid-column: 1;
+    grid-row: 1/3;
+    min-height: 650px;
+  }
+  .place-main :global(img),
+  .place-detail :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+  .place-detail {
+    grid-column: 2;
+    grid-row: 1;
+    width: 54%;
+    aspect-ratio: 1/1.16;
+    align-self: end;
+  }
+  .place-copy {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  .place-copy h2 {
+    font-size: clamp(49px, 4.55vw, 90px);
+    line-height: 1.05;
+  }
+  .place-copy .label {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 21px;
+    letter-spacing: 0.15em;
+  }
+  .place-copy .label span {
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+    flex: none;
+  }
+  .place-copy .copy {
+    font-size: clamp(14px, 1.07vw, 18px);
+  }
+  .place-copy .text-link {
+    margin-top: 22px;
+  }
+  .reverse .spread-layout {
+    grid-template-columns: 38fr 54fr;
+  }
+  .reverse .place-main {
+    grid-column: 2;
+  }
+  .reverse :is(.place-copy, .place-detail) {
+    grid-column: 1;
+  }
+  .reverse .place-detail {
+    aspect-ratio: 1.55;
+    width: 76%;
+  }
+  .panoramic {
+    background: var(--warm);
+    padding-bottom: clamp(75px, 7.6vw, 130px);
+    scroll-margin-top: -20px;
+  }
+  .panoramic .spread-layout {
+    width: 100%;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 0 6%;
+    padding-inline: max(var(--gutter), (100% - 1440px)/2);
+    overflow: hidden;
+  }
+  .panoramic .place-main {
+    grid-column: 1/3;
+    grid-row: 1;
+    height: clamp(440px, 43vw, 880px);
+    min-height: 0;
+    margin-inline: min(calc(0px - var(--gutter)), (1440px - 100vw)/2);
+  }
+  .panoramic .place-copy {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 64px;
+  }
+  .panoramic .place-copy .copy {
+    max-width: 60ch;
+  }
+  .panoramic .place-detail {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    justify-self: end;
+    width: 85%;
+    z-index: 1;
+    aspect-ratio: 1/1.3;
+    margin-top: -24%;
+    border: clamp(7px, 0.8vw, 15px) solid var(--warm);
+  }
+  .paired .place-detail {
+    aspect-ratio: 1.5;
+    width: 70%;
+  }
+  .paired {
+    margin-bottom: var(--space);
+  }
+  @media (max-width: 1024px) {
+    .spread-layout,
+    .reverse .spread-layout {
+      column-gap: 5%;
+      grid-template-columns: 1fr 1fr;
+    }
+    .place-main {
+      min-height: 540px;
+    }
+    .place-copy .label {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+  }
+  @media (max-width: 740px) {
+    .venue-index {
+      grid-template-columns: 1fr 1fr;
+      margin-block: 24px 55px;
+      gap: 0 22px;
+    }
+    .venue-index a {
+      font-size: 20px;
+      gap: 9px;
+      padding-block: 16px;
+      align-items: flex-start;
+    }
+    .venue-index span {
+      font-size: 9px;
+      margin-top: 5px;
+    }
+    .spread .spread-layout {
+      grid-template-columns: auto;
+      grid-template-rows: auto auto auto;
+      gap: 0;
+      width: var(--wrap);
+    }
+    .spread .place-main {
+      aspect-ratio: 4/4.6;
+      min-height: 0;
+      height: auto;
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+      width: 100%;
+    }
+    .spread .place-detail {
+      width: 43%;
+      aspect-ratio: 1.15;
+      grid-column: 1;
+      grid-row: 2;
+      border: 6px solid var(--ivory);
+      justify-self: end;
+      margin: -29% 4% 25px 0;
+    }
+    .spread .place-copy {
+      grid-column: 1;
+      grid-row: 3;
+      margin: 0;
+    }
+    .spread .place-copy h2 {
+      font-size: clamp(40px, 10vw, 60px);
+    }
+    .spread .place-copy .label {
+      margin-bottom: 16px;
+      gap: 9px;
+    }
+    .spread .place-copy .text-link {
+      margin-top: 16px;
+    }
+    .panoramic .spread-layout {
+      width: 100%;
+      padding-inline: 0;
+    }
+    .panoramic .place-main {
+      aspect-ratio: 1.2;
+    }
+    .panoramic .place-detail {
+      width: 35%;
+      aspect-ratio: 4/5;
+      border-color: var(--warm);
+      margin: -29% 8% 28px 0;
+    }
+    .panoramic .place-copy {
+      padding-inline: var(--gutter);
+    }
+    .reverse .place-detail {
+      justify-self: start;
+      margin-left: 5%;
+    }
+  }
+</style>

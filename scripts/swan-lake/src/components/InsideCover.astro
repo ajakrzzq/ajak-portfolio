@@ -1,0 +1,108 @@
+---
+import Photo from './Photo.astro';
+import type { Photo as Picture } from '../data/site';
+interface Props {
+  photo: Picture;
+  focus?: string;
+  label: string;
+  start: string;
+  end: string;
+  copy?: string;
+  tall?: boolean;
+}
+const { photo, focus, label, start, end, copy, tall = false } = Astro.props;
+---
+
+<div class:list={['inside-cover', { tall }]}>
+  <Photo name={photo} {focus} priority sizes="100vw" />
+  <div class="wrap">
+    <p class="label kicker">{label}</p>
+    <h1>
+      {start} <em>{end}</em>
+    </h1>
+    {copy && <p class="deck">{copy}</p>}
+  </div>
+</div>
+<style>
+  .inside-cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--ivory);
+    display: grid;
+    align-items: center;
+    min-height: clamp(365px, 52svh, 620px);
+    padding-block: 70px;
+    background: var(--espresso);
+  }
+  .inside-cover.tall {
+    min-height: clamp(445px, 65svh, 805px);
+  }
+  .inside-cover :global(img),
+  .inside-cover::before {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .inside-cover :global(img) {
+    animation: panin 9s ease-out backwards;
+  }
+  .inside-cover::before {
+    content: '';
+    background: linear-gradient(90deg, #1d180fba, #261c0f5e 60%, #251f1708);
+    z-index: -1;
+  }
+  .inside-cover .wrap {
+    animation: arrive 0.8s var(--ease) backwards;
+  }
+  .inside-cover .label {
+    color: #ffeed2;
+    margin-bottom: 22px;
+  }
+  .inside-cover .label::before {
+    background: currentColor;
+  }
+  .inside-cover h1 {
+    max-width: 16ch;
+    font-weight: 400;
+  }
+  .inside-cover h1 em {
+    color: #f4e1c6;
+  }
+  .inside-cover .deck {
+    max-width: min(48ch, 58vw);
+    margin-top: 22px;
+    font-size: clamp(15px, 1.13vw, 19px);
+    line-height: 1.75;
+    color: white;
+  }
+  @keyframes panin {
+    from {
+      transform: scale(1.04);
+    }
+  }
+  @media (max-width: 740px) {
+    .inside-cover {
+      min-height: 390px;
+      align-items: end;
+      padding-bottom: 48px;
+    }
+    .inside-cover.tall {
+      min-height: 490px;
+    }
+    .inside-cover::before {
+      background: linear-gradient(0deg, #1d180fd1, #1d180f38);
+    }
+    .inside-cover .deck {
+      font-size: 14px;
+      max-width: 40ch;
+      margin-top: 15px;
+    }
+    .inside-cover h1 {
+      font-size: clamp(51px, 13.5vw, 80px);
+    }
+    .inside-cover .label {
+      margin-bottom: 15px;
+    }
+  }
+</style>

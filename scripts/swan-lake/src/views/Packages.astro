@@ -1,0 +1,364 @@
+---
+import { href, localize, num, type Lang } from '../data/site';
+import { packages, comparison } from '../data/offerings';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import Consultation from '../components/Consultation.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const list = packages(lang);
+---
+
+<div class="packages-wrap wrap">
+  <div class="packages-intro">
+    <div>
+      <p class="label kicker">{t('The collections', 'Koleksi kami')}</p>
+      <h1>
+        {t('Wedding', 'Pakej')} <em>{t('packages.', 'perkahwinan.')}</em>
+      </h1>
+    </div>
+    <div class="intro-aside">
+      <p class="copy">
+        {t(
+          'Begin with the kind of celebration you want. We’ll shape the scope around your guest list, location and traditions, then prepare a personalised quotation.',
+          'Mulakan dengan majlis yang anda inginkan. Kami menyesuaikan skop mengikut senarai tetamu, lokasi dan adat anda sebelum menyediakan sebut harga khas.',
+        )}
+      </p>
+      <a class="text-link" href="#compare">
+        {t('Compare Packages', 'Bandingkan Pakej')}
+        <Icon name="down" size={18} />
+      </a>
+    </div>
+  </div>
+  <div class="collections">
+    {list.map((p, i) => (
+      <article id={p.id} data-reveal>
+        <div class="frame">
+          <Photo
+            name={p.photo}
+            focus={p.focus}
+            priority={i === 0}
+            loading="eager"
+            sizes="(max-width:740px) 87vw, 30vw"
+          />
+        </div>
+        <div class="collection-name">
+          <h2>{p.name}</h2>
+          <span>{num(i + 1)}</span>
+        </div>
+        <p class="label">{p.type}</p>
+        <p class="copy">{p.description}</p>
+        <a
+          class="text-link"
+          href={href(lang, 'contact', '?package=' + p.id)}
+          aria-label={t('Request a quotation for ', 'Mohon sebut harga untuk ') + p.name}
+        >
+          {t('Request a Quotation', 'Mohon Sebut Harga')}
+          <Icon name="diagonal" size={17} />
+        </a>
+      </article>
+    ))}
+  </div>
+</div>
+<section class="comparison section" id="compare">
+  <div class="wrap" data-reveal>
+    <p class="label">{t('Side by side', 'Sekilas pandang')}</p>
+    <h2>
+      {t('Compare', 'Bandingkan')} <em>{t('packages.', 'pakej.')}</em>
+    </h2>
+    <table>
+      <caption class="visually-hidden">
+        {t('Comparison of wedding package inclusions', 'Perbandingan kandungan pakej perkahwinan')}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="label-col">
+            {t('Scope', 'Skop')}
+          </th>
+          {list.map((pkg) => (
+            <th scope="col">{pkg.name}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {comparison(lang).map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            {row.values.map((value) => (
+              <td>{value}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" class="label-col">
+            {t('Personalised quotation', 'Sebut harga khas')}
+          </th>
+          {list.map((pkg) => (
+            <td>
+              <a
+                class="text-link"
+                href={href(lang, 'contact', '?package=' + pkg.id)}
+                aria-label={t('Enquire about ', 'Tanya tentang ') + pkg.name}
+              >
+                {t('Enquire', 'Tanya')}
+                <Icon name="diagonal" size={16} />
+              </a>
+            </td>
+          ))}
+        </tr>
+      </tfoot>
+    </table>
+    <p class="fine-print">
+      {t(
+        'Supplier fees, travel and accommodation depend on your plans. We itemise them separately in your proposal.',
+        'Kos pembekal, perjalanan dan penginapan bergantung pada rancangan anda. Kami memperincikannya secara berasingan dalam cadangan anda.',
+      )}
+    </p>
+  </div>
+</section>
+<Consultation {lang} />
+<style>
+  .packages-wrap {
+    padding-block: clamp(56px, 6.5vw, 120px) var(--space);
+  }
+  .packages-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6vw;
+    margin-bottom: 64px;
+    animation: arrive 0.85s var(--ease) backwards;
+  }
+  .packages-intro h1 {
+    font-size: clamp(73px, 7vw, 130px);
+    line-height: 0.95;
+  }
+  .packages-intro h1 em {
+    display: block;
+  }
+  .packages-intro .intro-aside {
+    width: 42%;
+    max-width: 500px;
+  }
+  .intro-aside .text-link {
+    margin-top: 16px;
+  }
+  .collections {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.2vw;
+  }
+  article {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 20px;
+  }
+  article .frame {
+    aspect-ratio: 4/4.65;
+  }
+  article .frame :global(img) {
+    transition: transform 1s var(--ease);
+  }
+  article:hover .frame :global(img) {
+    transform: scale(1.035);
+  }
+  .collection-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 26px 0 15px;
+  }
+  .collection-name h2 {
+    font-size: clamp(37px, 3.63vw, 68px);
+  }
+  .collection-name span {
+    font: italic 500 24px/1 var(--serif);
+    color: var(--earth);
+  }
+  article .label {
+    font-size: 10px;
+    letter-spacing: 0.17em;
+  }
+  article .copy {
+    flex: 1;
+    font-size: clamp(14px, 1vw, 17px);
+    margin-block: 20px;
+  }
+  article .text-link {
+    margin: 0;
+    align-self: start;
+  }
+  .comparison {
+    background: var(--sage-wash);
+    text-align: center;
+  }
+  .comparison h2 {
+    margin-top: 20px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-top: 55px;
+    text-align: left;
+  }
+  th,
+  td {
+    font-size: clamp(13px, 1vw, 16px);
+    line-height: 1.6;
+    font-weight: 450;
+    vertical-align: top;
+    padding: 21px 2.2vw 21px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    font-weight: 700;
+  }
+  thead th:not(.label-col) {
+    font: 500 clamp(28px, 2.7vw, 46px)/1.2 var(--serif);
+    letter-spacing: -0.035em;
+  }
+  thead th,
+  tfoot th {
+    vertical-align: middle;
+  }
+  .label-col {
+    width: 21%;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--olive);
+  }
+  tfoot :is(th, td) {
+    border: none;
+    vertical-align: middle;
+  }
+  tfoot a {
+    font-size: 14px;
+  }
+  .fine-print {
+    font-size: 13px;
+    color: #565a50;
+    margin: 34px auto 0;
+    max-width: 70ch;
+  }
+  @media (max-width: 900px) {
+    .collections {
+      gap: 2.5vw;
+    }
+    article .label {
+      font-size: 9.5px;
+      letter-spacing: 0.09em;
+    }
+    article .copy {
+      font-size: 13.5px;
+    }
+    .collection-name h2 {
+      font-size: 33px;
+    }
+    .packages-intro {
+      gap: 4vw;
+    }
+    .packages-intro h1 {
+      font-size: 7.8vw;
+    }
+    .packages-intro .intro-aside {
+      width: 47%;
+    }
+  }
+  @media (max-width: 740px) {
+    .packages-intro {
+      display: block;
+      margin-bottom: 40px;
+    }
+    .packages-intro h1 {
+      font-size: clamp(47px, 13.6vw, 77px);
+    }
+    .intro-aside .copy {
+      margin-top: 24px;
+    }
+    .packages-intro .intro-aside {
+      width: 100%;
+    }
+    .collections {
+      display: block;
+    }
+    .collections article:not(:last-child) {
+      margin-bottom: 58px;
+    }
+    article .frame {
+      aspect-ratio: 5/4;
+    }
+    article .copy {
+      margin-block: 15px;
+      font-size: 14px;
+    }
+    .collection-name {
+      margin: 22px 0 13px;
+    }
+    .collection-name h2 {
+      font-size: 42px;
+    }
+    article .label {
+      letter-spacing: 0.17em;
+    }
+    table,
+    thead,
+    tbody,
+    tfoot {
+      display: block;
+    }
+    table {
+      margin-top: 32px;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0;
+    }
+    th,
+    td {
+      font-size: clamp(12px, 3vw, 14px);
+      border: none;
+      padding: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+    }
+    .label-col {
+      display: none;
+    }
+    tbody th {
+      grid-column: 1/-1;
+      color: var(--olive);
+      font-size: 12px;
+    }
+    thead {
+      position: sticky;
+      top: calc(var(--header) - 1px);
+      z-index: 2;
+      background: var(--sage-wash);
+    }
+    thead th:not(.label-col) {
+      font-size: clamp(18px, 5.25vw, 27px);
+    }
+    tfoot a.text-link {
+      font-size: 12px;
+      gap: 6px;
+    }
+    tfoot tr {
+      border-bottom: none;
+    }
+    .fine-print {
+      margin-top: 18px;
+      text-align: left;
+    }
+  }
+</style>

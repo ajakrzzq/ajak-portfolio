@@ -1,0 +1,108 @@
+---
+import { localize, href, type Lang } from '../data/site';
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<section class="intro section wrap" id="introduction">
+  <div class="intro-art" data-reveal>
+    <div class="frame">
+      <Photo
+        name="veil"
+        alt={t('Bride smiling beneath a sheer veil', 'Pengantin tersenyum di sebalik layah')}
+        sizes="(max-width:740px) 70vw, 34vw"
+      />
+    </div>
+    <div class="frame">
+      <Photo
+        name="stem"
+        alt={t('Cream and peach roses on a velvet chair', 'Mawar krim dan pic di atas kerusi baldu')}
+        sizes="(max-width:740px) 35vw, 19vw"
+      />
+    </div>
+  </div>
+  <div class="intro-copy" data-reveal>
+    <p class="label kicker">{t('Welcome to Swan Lake', 'Selamat datang ke Swan Lake')}</p>
+    <h2>
+      {t('A wedding that feels', 'Majlis yang mencerminkan')} <em>{t('like you.', 'diri anda.')}</em>
+    </h2>
+    <p class="copy">
+      {t(
+        'Perhaps it’s the jasmine your mother wore, a song you both know by heart, or the long table where your families first met. We start with the things you want to remember.',
+        'Mungkin haruman melur yang pernah dipakai ibu, lagu yang anda berdua hafal atau meja panjang tempat keluarga mula bertemu. Kami bermula dengan kenangan yang ingin anda simpan.',
+      )}
+    </p>
+    <p class="copy">
+      {t(
+        'SWAN LAKE is a wedding planning and styling studio in Kuala Lumpur. We bring those details together for celebrations across Malaysia.',
+        'SWAN LAKE ialah studio perancangan dan penggayaan perkahwinan di Kuala Lumpur. Kami menyatukan butiran istimewa itu dalam majlis di seluruh Malaysia.',
+      )}
+    </p>
+    <a class="text-link" href={href(lang, 'about')}>
+      {t('Discover Our Story', 'Kenali Kisah Kami')}
+      <Icon name="arrow" size={19} />
+    </a>
+  </div>
+</section>
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 48fr 42fr;
+    gap: 10%;
+    align-items: center;
+  }
+  .intro-art {
+    position: relative;
+    padding-bottom: 11%;
+  }
+  .intro-art .frame:first-child {
+    width: 79%;
+    aspect-ratio: 4/5.1;
+  }
+  .intro-art .frame:last-child {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 44%;
+    aspect-ratio: 4/5.3;
+    border: clamp(7px, 0.77vw, 14px) solid var(--ivory);
+  }
+  .intro-copy {
+    padding-right: 3%;
+  }
+  .intro h2 {
+    max-width: 13ch;
+  }
+  .intro h2 em {
+    white-space: nowrap;
+  }
+  @media (max-width: 1000px) {
+    .intro {
+      gap: 6%;
+    }
+    .intro-copy {
+      padding-right: 0;
+    }
+  }
+  @media (max-width: 740px) {
+    .intro {
+      grid-template-columns: auto;
+      gap: 42px;
+    }
+    .intro-art {
+      width: 95%;
+      max-width: 430px;
+    }
+    .intro-art .frame:first-child {
+      aspect-ratio: 4/4.7;
+    }
+    .intro h2 {
+      max-width: 15ch;
+    }
+  }
+</style>

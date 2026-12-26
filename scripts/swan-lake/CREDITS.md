@@ -1,0 +1,56 @@
+# Image and type credits
+
+The lakeside cover is an original AI-generated illustration of a fictional couple, created for this project. The swan is an original vector drawing.
+
+Cormorant Garamond and Manrope are self-hosted under the SIL Open Font License. The licences ship in demos/swan-lake/fonts.
+
+## Supporting photography
+
+These photographs are used as editorial illustrations under the [Pexels licence](https://www.pexels.com/license/). The stories and locations are fictional. They do not identify the people or venues in the photographs or imply an endorsement.
+
+- [accord · Teodora Popa photographer.](https://www.pexels.com/photo/elegant-wedding-reception-table-setting-in-cluj-napoca-32644054/)
+- [aisle · Jonathan Borba](https://www.pexels.com/photo/unrecognizable-elegant-couple-standing-near-floral-arbor-during-wedding-ceremony-6544781/)
+- [atelier · Matthew Jesús](https://www.pexels.com/photo/floral-arch-decoration-at-outdoor-event-setup-35065808/)
+- [ballroom · Rene Terp](https://www.pexels.com/photo/crystal-chandeliers-hanging-above-tables-13834493/)
+- [banquet · Matheus Bertelli](https://www.pexels.com/photo/elegant-banquet-setup-with-round-tables-and-pink-flower-arrangements-16120247/)
+- [blossoms · alif z](https://www.pexels.com/photo/elegant-wedding-venue-with-floral-decorations-37415974/)
+- [bouquet · Дар'я Ващенко-Панкіна](https://www.pexels.com/photo/elegant-bride-holding-white-carnation-bouquet-40758243/)
+- [bridal · pedro furtado](https://www.pexels.com/photo/elegant-bride-in-white-gown-outdoors-32498329/)
+- [candlelight · Jonathan Borba](https://www.pexels.com/photo/elegant-table-setting-12846015/)
+- [candles · Flávio Nascimento](https://www.pexels.com/photo/elegant-wedding-reception-with-floral-decor-39450944/)
+- [canopy · Jonathan Borba](https://www.pexels.com/photo/a-wedding-ceremony-by-the-sea-12031176/)
+- [chandeliers · Flávio Nascimento](https://www.pexels.com/photo/elegant-indoor-wedding-reception-decor-39450941/)
+- [coast · Josh Withers](https://www.pexels.com/photo/gorgeous-wedding-arch-on-a-beach-26087998/)
+- [courtyard · Khoa Danh Nguyen](https://www.pexels.com/photo/elegant-outdoor-dining-setup-in-rustic-venue-33927685/)
+- [dance · Екатерина Шумских](https://www.pexels.com/photo/the-bride-and-groom-dancing-9941146/)
+- [dinner · Jonathan Borba](https://www.pexels.com/photo/restaurant-in-winery-19986458/)
+- [double-happiness · vdre](https://www.pexels.com/photo/traditional-chinese-wedding-embrace-moment-34521933/)
+- [evening · Caio Mantovani](https://www.pexels.com/photo/elegant-outdoor-table-setup-for-garden-event-32179374/)
+- [grove · Alexander Mass](https://www.pexels.com/photo/charming-outdoor-wedding-venue-with-rustic-setup-36380132/)
+- [jasmine · upender photography](https://www.pexels.com/photo/intimate-moment-of-indian-wedding-ceremony-37045023/)
+- [letters · vdre](https://www.pexels.com/photo/vibrant-chinese-wedding-tradition-celebration-34521958/)
+- [linen · Rene Terp](https://www.pexels.com/photo/silverwarer-and-glasses-on-table-14203533/)
+- [luncheon · Amar Preciado](https://www.pexels.com/photo/white-wedding-decoration-of-restaurant-room-12954015/)
+- [meadow · Amar Preciado](https://www.pexels.com/photo/wedding-reception-venue-12954016/)
+- [nikah · iskandar zovanda](https://www.pexels.com/photo/beautiful-malay-wedding-couple-embrace-34591126/)
+- [ocean · Bethany Ferr](https://www.pexels.com/photo/man-and-woman-at-the-beach-5184402/)
+- [ornaments · Rene Terp](https://www.pexels.com/photo/close-up-photo-of-wine-glasses-12919433/)
+- [paper · Alexander Mass](https://www.pexels.com/photo/elegant-wedding-invitation-with-ring-and-hourglass-36098056/)
+- [pelamin · Prashanti Nilam](https://www.pexels.com/photo/elegant-wedding-stage-decor-with-green-floral-theme-36669332/)
+- [peonies · Anna Khomutova](https://www.pexels.com/photo/vibrant-floral-bouquet-on-rustic-driftwood-31046034/)
+- [rehearsal · Rene Terp](https://www.pexels.com/photo/festive-table-with-wineglasses-and-plates-4181649/)
+- [ritual · Darshan Dave](https://www.pexels.com/photo/elegant-indian-wedding-ceremony-hand-ritual-30840224/)
+- [rocks · Taryn Elliott](https://www.pexels.com/photo/newlywed-on-a-rocky-beach-8204444/)
+- [roses · Ekaterina Shishkonakova](https://www.pexels.com/photo/woman-in-white-wedding-dress-holding-white-rose-bouquet-10152717/)
+- [signing · Arif Syuhada](https://www.pexels.com/photo/a-groom-signing-a-marriage-contract-5235410/)
+- [silk · Eugene L](https://www.pexels.com/photo/red-floral-shoes-on-brown-wooden-surface-8009237/)
+- [stem · Anna Khomutova](https://www.pexels.com/photo/elegant-bouquet-of-roses-on-leather-chair-31046037/)
+- [sunset · Taryn Elliott](https://www.pexels.com/photo/man-and-woman-walking-barefooted-on-seashore-holding-hands-8204447/)
+- [supper · Jonathan Borba](https://www.pexels.com/photo/elegant-indoor-wedding-reception-setup-35985211/)
+- [table · Jonathan Borba](https://www.pexels.com/photo/plates-and-flowers-on-table-12876507/)
+- [tea · Huy Nguyễn](https://www.pexels.com/photo/a-red-curtain-with-a-chinese-symbol-on-it-27921842/)
+- [terrace · Engin Akyurt](https://www.pexels.com/photo/tables-with-flowers-9644360/)
+- [toast · Bùi Nana](https://www.pexels.com/photo/elegant-vietnamese-wedding-toast-ceremony-37091400/)
+- [veil · Jonathan Goncalves](https://www.pexels.com/photo/elegant-bridal-portrait-with-veil-detail-35536264/)
+- [veilclose · Snap Perfections](https://www.pexels.com/photo/veil-with-beads-in-bride-hair-20399317/)
+- [vows · Önder Ceneviz](https://www.pexels.com/photo/groom-putting-a-wedding-ring-on-bride-finger-18706408/)

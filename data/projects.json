@@ -877,5 +877,158 @@
       "Status": "Concept Landing Page — Not Commissioned"
     },
     "one_line": "A small bakery story with a strong first impression."
+  },
+  {
+    "legacy_id": "swan-lake",
+    "slug": "swan-lake",
+    "name": "SWAN LAKE — The Art of Forever",
+    "categories": [
+      "Wedding & Lifestyle"
+    ],
+    "type": "Concept Website",
+    "industry": "Wedding Planning & Event Management",
+    "design": "Romantic Editorial Luxury",
+    "overview": "A premium bilingual wedding planning website featuring cinematic photography, curated wedding galleries, personalised packages and an interactive consultation experience designed to turn wedding inspiration into qualified enquiries.",
+    "disclosure": "SWAN LAKE is a fictional Malaysian wedding studio. ajak.Web created this independent concept with illustrative photography and sample celebrations.",
+    "challenge": "A couple might know exactly how they want a lakeside ceremony to feel, yet have no date, venue or guest list. How can a wedding planner learn what matters to them without asking them to settle every detail before the first conversation?",
+    "direction": "The homepage opens on a portrait by the water. Inside, ivory space and staggered photographs give each celebration the pace of a bridal magazine. Cormorant Garamond carries the couple’s story, while Manrope keeps package comparisons and form labels easy to read on a phone.",
+    "images": [
+      {
+        "src": "images/projects/swan-lake/swan-lake-home.jpg",
+        "alt": "SWAN LAKE homepage with a lakeside wedding portrait and links to plan a wedding or explore stories.",
+        "caption": "Website overview",
+        "width": 2160,
+        "height": 1350,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-home-640.webp",
+            "width": 640
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-home-1280.webp",
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-stories.jpg",
+        "alt": "The Traditional Malay filter shows Nadia and Irfan’s ceremony in Shah Alam.",
+        "caption": "Wedding stories",
+        "width": 2160,
+        "height": 1590,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-stories-640.webp",
+            "width": 640
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-stories-1280.webp",
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-packages.jpg",
+        "alt": "The Grace, The Swan and The Forever presented with bouquet, garden and ballroom photography.",
+        "caption": "Wedding packages",
+        "width": 2160,
+        "height": 1590,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-packages-640.webp",
+            "width": 640
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-packages-1280.webp",
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-pelamin.jpg",
+        "alt": "Bahasa Melayu venue page pairing a sage-green pelamin with a close-up of the floral styling.",
+        "caption": "Venue & décor · BM",
+        "width": 2160,
+        "height": 1470,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-pelamin-640.webp",
+            "width": 640
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-pelamin-1280.webp",
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-consultation.jpg",
+        "alt": "The first consultation step asks for the couple’s names, date, guest count, venue and theme.",
+        "caption": "Wedding consultation",
+        "width": 2160,
+        "height": 1470,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-consultation-640.webp",
+            "width": 640
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-consultation-1280.webp",
+            "width": 1280
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-mobile-home.jpg",
+        "alt": "Mobile homepage with the couple framed above the headline and wedding planning links.",
+        "caption": "Mobile homepage",
+        "width": 780,
+        "height": 1688,
+        "mobile": true,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-mobile-home-390.webp",
+            "width": 390
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-mobile-home-780.webp",
+            "width": 780
+          }
+        ]
+      },
+      {
+        "src": "images/projects/swan-lake/swan-lake-mobile-story.jpg",
+        "alt": "Meera and Arjun’s mobile album in Bahasa Melayu with a black-and-white portrait and five photo controls.",
+        "caption": "Mobile album · BM",
+        "width": 780,
+        "height": 1688,
+        "mobile": true,
+        "responsive": [
+          {
+            "src": "images/projects/swan-lake/swan-lake-mobile-story-390.webp",
+            "width": 390
+          },
+          {
+            "src": "images/projects/swan-lake/swan-lake-mobile-story-780.webp",
+            "width": 780
+          }
+        ]
+      }
+    ],
+    "features": [
+      "Couples can switch between English and Bahasa Melayu across all seven pages, including midway through an enquiry.",
+      "Six wedding stories open into swipeable albums, each with five photographs and a link to plan a similar celebration.",
+      "Couples can compare the scope of three packages, choose individual services and request a personalised quotation.",
+      "The consultation carries their selections into an editable WhatsApp draft. They can review the details and choose when to send it."
+    ],
+    "demo": "demos/swan-lake/",
+    "source_metadata": {
+      "Client": "None — Independent Concept",
+      "Industry": "Wedding Planning & Event Management",
+      "Services": "Web Design, UI/UX, Frontend Development",
+      "Technology": "Astro · TypeScript · CSS",
+      "Status": "Concept Website — Not Commissioned"
+    },
+    "one_line": "Turn a favourite photograph into a personal wedding brief."
   }
 ]

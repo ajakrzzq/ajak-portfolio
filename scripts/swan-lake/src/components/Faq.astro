@@ -1,0 +1,138 @@
+---
+import { localize, href, type Lang } from '../data/site';
+import Icon from './Icon.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const questions = [
+  [
+    t('When should we start planning?', 'Bilakah kami patut mula merancang?'),
+    t(
+      'For a larger wedding, nine to twelve months gives you a good choice of venues and suppliers. An intimate gathering may come together more quickly. If your date is closer, tell us what you’ve arranged so far.',
+      'Untuk majlis besar, sembilan hingga dua belas bulan memberi anda lebih banyak pilihan lokasi dan pembekal. Majlis intim boleh dirancang dalam tempoh lebih singkat. Jika tarikh semakin dekat, beritahu kami persiapan yang sudah dibuat.',
+    ),
+  ],
+  [
+    t('Do you plan weddings outside Kuala Lumpur?', 'Adakah anda mengurus majlis di luar Kuala Lumpur?'),
+    t(
+      'Yes. We plan celebrations throughout Malaysia, including Penang, Langkawi and East Malaysia. We’ll outline travel and accommodation arrangements in your proposal.',
+      'Ya. Kami merancang majlis di seluruh Malaysia termasuk Pulau Pinang, Langkawi, Sabah dan Sarawak. Urusan perjalanan dan penginapan akan diperincikan dalam cadangan anda.',
+    ),
+  ],
+  [
+    t('Can we combine different cultural traditions?', 'Bolehkah kami menggabungkan adat yang berbeza?'),
+    t(
+      'Of course. We start by listening to both families. We can plan separate ceremonies, weave meaningful rituals into the day and work with your chosen officiants on timing and protocol.',
+      'Sudah tentu. Kami mendengar pandangan kedua-dua keluarga terlebih dahulu. Kami boleh merancang upacara berasingan, menyelitkan adat bermakna dan menyelaras masa serta protokol bersama pengendali upacara pilihan anda.',
+    ),
+  ],
+  [
+    t('How do you prepare a quotation?', 'Bagaimanakah sebut harga disediakan?'),
+    t(
+      'We look at your guest count, venue, dates, design ideas and the support you need. Your personalised quotation separates our planning scope from supplier costs, so you can decide what to prioritise.',
+      'Kami meneliti jumlah tetamu, lokasi, tarikh, idea hiasan dan khidmat yang diperlukan. Sebut harga peribadi membezakan skop perancangan daripada kos pembekal supaya anda boleh menentukan keutamaan.',
+    ),
+  ],
+  [
+    t('Can we keep suppliers we’ve already booked?', 'Bolehkah kami kekalkan pembekal yang sudah ditempah?'),
+    t(
+      'Absolutely. We’ll review your bookings with you and work directly with your suppliers. If you have most of the pieces in place, wedding day coordination may be all you need.',
+      'Boleh. Kami akan menyemak tempahan bersama anda dan berurusan dengan pembekal tersebut. Jika hampir semua persiapan sudah lengkap, khidmat penyelarasan hari perkahwinan mungkin memadai.',
+    ),
+  ],
+  [
+    t('What if it rains on our wedding day?', 'Bagaimana jika hujan pada hari majlis?'),
+    t(
+      'We visit the venue with a wet-weather layout in mind. Before the day, we agree on an indoor or sheltered option, a decision time and a simple way to let everyone know if plans change.',
+      'Semasa lawatan lokasi, kami meneliti susun atur alternatif jika hujan. Sebelum majlis, kita persetujui ruang tertutup atau berbumbung, masa membuat keputusan dan cara memaklumkan perubahan kepada semua pihak.',
+    ),
+  ],
+];
+---
+
+<section class="faq section" id="faqs">
+  <div class="wrap" data-reveal>
+    <div>
+      <p class="label kicker">{t('Common questions', 'Pertanyaan biasa')}</p>
+      <h2>
+        {t('Good to', 'Soalan')} <em>{t('know.', 'lazim.')}</em>
+      </h2>
+      <a class="text-link" href={href(lang, 'contact')}>
+        {t('Ask us a question', 'Ajukan pertanyaan')}
+        <Icon name="diagonal" size={17} />
+      </a>
+    </div>
+    <div class="questions">
+      {questions.map(([question, answer]) => (
+        <details>
+          <summary>
+            {question}
+            <Icon name="plus" size={20} />
+          </summary>
+          <p class="copy">{answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .faq {
+    background: var(--warm);
+  }
+  .faq .wrap {
+    display: grid;
+    grid-template-columns: 35fr 57fr;
+    gap: 8%;
+    align-items: start;
+  }
+  .faq .text-link {
+    margin-top: 32px;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  details:first-child {
+    border-top: 1px solid var(--line);
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: center;
+    cursor: pointer;
+    font: 500 clamp(23px, 1.94vw, 34px)/1.14 var(--serif);
+    letter-spacing: -0.017em;
+    padding: 25px 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.icon) {
+    color: var(--earth);
+  }
+  details[open] summary :global(.icon) {
+    transform: rotate(45deg);
+  }
+  details[open] .copy {
+    animation: arrive 0.5s var(--ease);
+    max-width: 64ch;
+    font-size: clamp(14px, 1.02vw, 17px);
+    padding: 0 30px 24px 0;
+  }
+  @media (max-width: 850px) {
+    .faq .wrap {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+    .faq .text-link {
+      margin-top: 14px;
+    }
+    summary {
+      font-size: 23px;
+      padding: 20px 0;
+    }
+  }
+</style>

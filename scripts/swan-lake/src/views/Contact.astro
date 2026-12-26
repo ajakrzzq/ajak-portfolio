@@ -1,0 +1,386 @@
+---
+import { localize, href, num, type Lang } from '../data/site';
+import { packages, services } from '../data/offerings';
+import { settings } from '../data/settings';
+import { stories } from '../data/stories';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import '../styles/contact.css';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const steps = [
+  t('Celebration', 'Majlis'),
+  t('Planning', 'Perancangan'),
+  t('Contact', 'Hubungan'),
+  t('Review', 'Semakan'),
+];
+const fields = [
+  t('Couple’s names', 'Nama pasangan'),
+  t('Preferred wedding date', 'Tarikh pilihan'),
+  t('Estimated guest count', 'Anggaran tetamu'),
+  t('Preferred location or venue', 'Lokasi atau tempat pilihan'),
+  t('Wedding type or theme', 'Jenis atau tema perkahwinan'),
+  t('Preferred wedding package', 'Pakej perkahwinan pilihan'),
+  t('Required services', 'Khidmat diperlukan'),
+  t('Estimated budget', 'Anggaran bajet'),
+  t('Phone number', 'Nombor telefon'),
+  t('Email address', 'Alamat e-mel'),
+  t('Additional plans or requirements', 'Perancangan atau keperluan tambahan'),
+];
+const themes = [
+  ...settings(lang).map((v) => ({ id: v.id, name: v.mood })),
+  ...stories(lang).map((v) => ({ id: v.category + '-style', name: v.title })),
+  { id: 'destination', name: t('Destination wedding', 'Perkahwinan destinasi') },
+  { id: 'undecided', name: t('Still exploring', 'Masih mencari ilham') },
+];
+const phone = (import.meta.env.PUBLIC_WHATSAPP_NUMBER || '').trim();
+if (phone && !/^[1-9]\d{6,14}$/.test(phone))
+  throw new Error('PUBLIC_WHATSAPP_NUMBER must be a country code and phone number with digits only.');
+---
+
+<section class="contact-layout">
+  <div class="contact-cover">
+    <Photo name="bridal" focus="51% 42%" priority sizes="(max-width:900px) 100vw, 41vw" />
+    <div>
+      <p class="label kicker">{t('Personal consultation', 'Konsultasi peribadi')}</p>
+      <h1>
+        {t('Tell us', 'Kongsikan')} <em>{t('your story.', 'kisah anda.')}</em>
+      </h1>
+      <p>
+        {t(
+          'Share a little about your plans. We’ll use the details to prepare a personalised quotation.',
+          'Kongsikan sedikit tentang rancangan anda. Kami akan menggunakan butiran ini untuk menyediakan sebut harga khas.',
+        )}
+      </p>
+    </div>
+  </div>
+  <div class="enquiry-side" id="enquiry">
+    <form id="wedding-form" method="post" novalidate data-whatsapp={phone} data-language-form={lang}>
+      <nav class="step-tracker" aria-label={t('Enquiry progress', 'Kemajuan pertanyaan')}>
+        {steps.map((step, index) => (
+          <button
+            type="button"
+            data-to={index}
+            disabled={index !== 0}
+            aria-current={index === 0 ? 'step' : undefined}
+          >
+            <span>{num(index + 1)}</span>
+            {step}
+          </button>
+        ))}
+      </nav>
+      <noscript>
+        <p class="form-notice">
+          {t(
+            'Please enable JavaScript to generate your WhatsApp enquiry.',
+            'Sila aktifkan JavaScript untuk menyediakan pertanyaan WhatsApp anda.',
+          )}
+        </p>
+      </noscript>
+      <div class="form-context" hidden>
+        <span></span>
+        <button type="button" aria-label={t('Remove selection', 'Buang pilihan')}>
+          <Icon name="close" size={19} />
+        </button>
+      </div>
+      <section class="enquiry-step" aria-labelledby="details-title">
+        <h2 id="details-title" tabindex="-1">
+          {t('Your celebration', 'Majlis anda')}
+        </h2>
+        <div class="field">
+          <label for="names">{fields[0]}</label>
+          <input
+            id="names"
+            name="names"
+            required
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            placeholder={t('e.g. Hana & Adam', 'cth. Hana & Adam')}
+            aria-describedby="names-error"
+          />
+          <p class="input-error" id="names-error"></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="date">{fields[1]}</label>
+            <input
+              id="date"
+              name="date"
+              type="date"
+              required
+              max="9999-12-31"
+              aria-describedby="date-error"
+            />
+            <label class="check-line flexible-date">
+              <input type="checkbox" name="flexible" id="flexible" value="yes" />
+              {t('Date not yet decided', 'Tarikh belum ditetapkan')}
+            </label>
+            <p class="input-error" id="date-error"></p>
+          </div>
+          <div class="field">
+            <label for="guests">{fields[2]}</label>
+            <input
+              id="guests"
+              name="guests"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              placeholder={t('Number of guests', 'Jumlah tetamu')}
+              required
+              aria-describedby="guests-error"
+            />
+            <p class="input-error" id="guests-error"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="venue">{fields[3]}</label>
+          <input
+            id="venue"
+            name="venue"
+            required
+            maxlength="135"
+            placeholder={t('City, venue name or still exploring', 'Bandar, nama lokasi atau masih mencari')}
+            aria-describedby="venue-error"
+          />
+          <p class="input-error" id="venue-error"></p>
+        </div>
+        <div class="field">
+          <label for="theme">{fields[4]}</label>
+          <input
+            id="theme"
+            name="theme"
+            list="theme-options"
+            required
+            maxlength="140"
+            placeholder={t('Choose a style or describe your own', 'Pilih gaya atau nyatakan tema sendiri')}
+            autocomplete="off"
+            aria-describedby="theme-error"
+          />
+          <datalist id="theme-options">
+            {themes.map((theme) => (
+              <option data-theme={theme.id} value={theme.name}></option>
+            ))}
+          </datalist>
+          <p class="input-error" id="theme-error"></p>
+        </div>
+        <div class="form-actions">
+          <button class="button next" type="submit">
+            {t('Continue', 'Seterusnya')} <Icon size={19} />
+          </button>
+        </div>
+      </section>
+      <section class="enquiry-step" aria-labelledby="planning-title" hidden>
+        <h2 id="planning-title" tabindex="-1">
+          {t('Planning & styling', 'Perancangan & gaya')}
+        </h2>
+        <div class="field">
+          <label for="package">{fields[5]}</label>
+          <div class="select-wrap">
+            <select name="package" id="package" required aria-describedby="package-error">
+              <option value="" disabled selected>
+                {t('Choose a package', 'Pilih pakej')}
+              </option>
+              {packages(lang).map((p) => (
+                <option value={p.id}>
+                  {p.name} — {p.type}
+                </option>
+              ))}
+              <option value="custom">{t('Individual services only', 'Khidmat berasingan sahaja')}</option>
+              <option value="unsure">{t('Help us choose', 'Bantu kami memilih')}</option>
+            </select>
+            <Icon name="chevron" size={17} />
+          </div>
+          <p class="input-error" id="package-error"></p>
+          <a
+            class="compare-open"
+            href={href(lang, 'packages', '#compare')}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('Compare packages', 'Bandingkan pakej')}
+            <Icon name="diagonal" size={14} />
+          </a>
+        </div>
+        <fieldset class="field services-field" aria-describedby="service-error">
+          <legend>
+            {fields[6]} <small>{t('(select all that apply)', '(pilih semua yang berkaitan)')}</small>
+          </legend>
+          <div class="checks">
+            {services(lang).map((s) => (
+              <label class="check-line">
+                <input type="checkbox" name="service" value={s.id} data-label={s.name} />
+                <span>{s.name}</span>
+              </label>
+            ))}
+            <label class="check-line">
+              <input
+                type="checkbox"
+                name="service"
+                value="unsure"
+                data-label={t('We’d like your guidance', 'Kami perlukan panduan')}
+              />
+              <span>{t('We’d like your guidance', 'Kami perlukan panduan')}</span>
+            </label>
+          </div>
+          <p class="input-error" id="service-error"></p>
+        </fieldset>
+        <div class="field budget-field">
+          <label for="budget">
+            {fields[7]} <small>{t('(optional)', '(pilihan)')}</small>
+          </label>
+          <div class="money">
+            <span>RM</span>
+            <input
+              id="budget"
+              type="text"
+              inputmode="decimal"
+              name="budget"
+              maxlength="25"
+              placeholder={t('Your approximate budget', 'Anggaran bajet anda')}
+              aria-describedby="budget-error"
+            />
+          </div>
+          <p class="input-error" id="budget-error"></p>
+        </div>
+        <div class="form-actions">
+          <button type="button" data-back>
+            <Icon name="back" size={18} />
+            {t('Back', 'Kembali')}
+          </button>
+          <button class="button next" type="submit">
+            {t('Continue', 'Seterusnya')}
+            <Icon size={19} />
+          </button>
+        </div>
+      </section>
+      <section class="enquiry-step" aria-labelledby="contact-title" hidden>
+        <h2 id="contact-title" tabindex="-1">
+          {t('How to reach you', 'Cara menghubungi anda')}
+        </h2>
+        <div class="field">
+          <label for="phone">{fields[8]}</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            required
+            autocomplete="tel"
+            inputmode="tel"
+            maxlength="28"
+            placeholder="+60 12 345 6789"
+            aria-describedby="phone-error"
+          />
+          <p class="input-error" id="phone-error"></p>
+        </div>
+        <div class="field">
+          <label for="email">{fields[9]}</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+            maxlength="150"
+            placeholder={t('Your email address', 'Alamat e-mel anda')}
+            aria-describedby="email-error"
+          />
+          <p class="input-error" id="email-error"></p>
+        </div>
+        <div class="field">
+          <label for="notes">
+            {fields[10]} <small>{t('(optional)', '(pilihan)')}</small>
+          </label>
+          <textarea
+            name="notes"
+            id="notes"
+            rows="4"
+            maxlength="800"
+            placeholder={t(
+              'Family traditions, suppliers you’ve booked, access needs or ideas you’d love to share…',
+              'Adat keluarga, pembekal yang sudah ditempah, keperluan akses atau ilham anda…',
+            )}
+          ></textarea>
+          <div class="note-count" aria-hidden="true">
+            <span>0</span> / 800
+          </div>
+        </div>
+        <p class="form-notice">
+          {t(
+            'You’ll review the message before opening WhatsApp. Your details stay in this browser until you choose to share them.',
+            'Anda boleh menyemak mesej sebelum membuka WhatsApp. Butiran kekal dalam pelayar ini sehingga anda memilih untuk berkongsi.',
+          )}
+        </p>
+        <div class="form-actions">
+          <button type="button" data-back>
+            <Icon name="back" size={18} />
+            {t('Back', 'Kembali')}
+          </button>
+          <button class="button next" type="submit">
+            {t('Review Enquiry', 'Semak Pertanyaan')}
+            <Icon size={19} />
+          </button>
+        </div>
+      </section>
+      <section class="enquiry-step review-step" aria-labelledby="review-title" hidden>
+        <h2 id="review-title" tabindex="-1">
+          {t('Your WhatsApp enquiry', 'Pertanyaan WhatsApp anda')}
+        </h2>
+        <label for="message">{t('Review or edit your message', 'Semak atau sunting mesej anda')}</label>
+        <textarea
+          id="message"
+          rows="12"
+          required
+          aria-describedby="message-error"
+          spellcheck="false"
+        ></textarea>
+        <p class="input-error" id="message-error"></p>
+        <div class="message-tools">
+          <button type="button" class="copy-message">
+            <Icon name="copy" size={16} />
+            <span>{t('Copy message', 'Salin mesej')}</span>
+          </button>
+          <button type="button" class="refresh-message" hidden>
+            {t('Restore generated text', 'Pulihkan teks asal')}
+          </button>
+        </div>
+        <p class="form-notice">
+          {phone
+            ? t(
+                'WhatsApp will open a conversation with SWAN LAKE. You decide when to send your message.',
+                'WhatsApp akan membuka perbualan dengan SWAN LAKE. Anda tentukan bila untuk menghantar mesej.',
+              )
+            : t(
+                'Portfolio preview · Choose a recipient in WhatsApp. Nothing is sent until you press Send there.',
+                'Pratonton portfolio · Pilih penerima dalam WhatsApp. Mesej hanya dihantar apabila anda menekan Hantar di sana.',
+              )}
+        </p>
+        <div class="form-actions">
+          <button type="button" data-back>
+            <Icon name="back" size={18} />
+            {t('Back', 'Kembali')}
+          </button>
+          <button class="button next" type="submit">
+            <Icon name="whatsapp" size={21} />
+            {t('Open WhatsApp', 'Buka WhatsApp')}
+          </button>
+        </div>
+        <p class="form-status" role="status"></p>
+      </section>
+      <div class="visually-hidden error-status" role="alert"></div>
+    </form>
+    <div hidden id="stories-reference">
+      {stories(lang).map((story) => (
+        <span data-slug={story.slug} data-category={story.category} data-names={story.names}></span>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/enquiry';
+</script>

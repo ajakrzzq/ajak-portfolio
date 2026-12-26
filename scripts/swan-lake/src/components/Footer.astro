@@ -1,0 +1,57 @@
+---
+import { href, pageKeys, pages, localize, type Lang } from '../data/site';
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-name">
+        <Brand lang={lang} />
+        <p>
+          {t(
+            'Based in Kuala Lumpur. Planning celebrations throughout Malaysia.',
+            'Berpangkalan di Kuala Lumpur. Merancang majlis di seluruh Malaysia.',
+          )}
+        </p>
+      </div>
+      <nav aria-label={t('Explore', 'Terokai')}>
+        <span class="label">{t('Explore', 'Terokai')}</span>
+        {pageKeys.slice(0, 4).map((page) => (
+          <a href={href(lang, page)}>{pages[page].title[lang]}</a>
+        ))}
+      </nav>
+      <nav aria-label={t('Inspiration', 'Inspirasi')}>
+        <span class="label">{t('Inspiration', 'Inspirasi')}</span>
+        <a href={href(lang, 'stories')}>{pages.stories.title[lang]}</a>
+        <a href={href(lang, 'venues')}>{pages.venues.title[lang]}</a>
+        <a href={href(lang, 'home', '#faqs')}>{t('FAQs', 'Soalan Lazim')}</a>
+        <a href={href(lang, 'contact')}>{t('Contact Us', 'Hubungi Kami')}</a>
+      </nav>
+      <div class="foot-hello">
+        <span class="label">{t('Get in touch', 'Hubungi kami')}</span>
+        <a class="foot-consult" href={href(lang, 'contact')}>
+          {t('Plan your wedding', 'Rancang majlis anda')}
+          <Icon name="diagonal" size={23} />
+        </a>
+        <p>{t('Consultations by appointment', 'Konsultasi melalui janji temu')}</p>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© {new Date().getFullYear()} SWAN LAKE — Weddings &amp; Celebrations</span>
+      <span>
+        {t('A portfolio concept by', 'Konsep portfolio oleh')} <b>ajak.Web</b>
+      </span>
+      <a href="#top">
+        {t('Back to top', 'Kembali ke atas')}
+        <Icon name="up" size={15} />
+      </a>
+    </div>
+  </div>
+</footer>

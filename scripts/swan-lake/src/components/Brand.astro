@@ -1,0 +1,16 @@
+---
+import { href, type Lang } from '../data/site';
+import swan from '../art/swan.svg?raw';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<a class="brand" href={href(lang, 'home')}>
+  <span class="emblem" aria-hidden="true" set:html={swan} />
+  <span class="wordmark">
+    <span>SWAN LAKE</span>
+    <small>Weddings &amp; Celebrations</small>
+  </span>
+</a>

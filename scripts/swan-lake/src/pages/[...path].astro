@@ -1,0 +1,39 @@
+---
+import { langs, pageKeys, route, type Lang, type Page } from '../data/site';
+import Site from '../layouts/Site.astro';
+import Home from '../views/Home.astro';
+import About from '../views/About.astro';
+import Services from '../views/Services.astro';
+import Packages from '../views/Packages.astro';
+import Stories from '../views/Stories.astro';
+import Venues from '../views/Venues.astro';
+import Contact from '../views/Contact.astro';
+
+export function getStaticPaths() {
+  return langs.flatMap((lang) =>
+    pageKeys.map((page) => ({
+      params: { path: route(lang, page).slice(0, -1) || undefined },
+      props: { lang, page },
+    })),
+  );
+}
+interface Props {
+  lang: Lang;
+  page: Page;
+}
+const { lang, page } = Astro.props;
+const view = {
+  home: Home,
+  about: About,
+  services: Services,
+  packages: Packages,
+  stories: Stories,
+  venues: Venues,
+  contact: Contact,
+};
+const View = view[page];
+---
+
+<Site {lang} {page}>
+  <View {lang} />
+</Site>

@@ -118,6 +118,7 @@ def footer():
 
 def write_page(file, key, content, case=None, extra_head=''):
     head = template(key + '-head').replace('href="images/', 'href="/images/')
+    head = head.replace('{project_count}', str(COUNT))
     if case:
         title = e(case['name'] + ' — Concept Website | ajak.Web')
         desc = e(case['overview'])
@@ -138,7 +139,7 @@ def write_page(file, key, content, case=None, extra_head=''):
   <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css?v=sc1">
-  <link rel="stylesheet" href="/css/editorial.css?v=sc1">
+  <link rel="stylesheet" href="/css/editorial.css?v=sc2">
   <script src="/js/script.js?v=sc1" defer></script>
   <script src="/js/editorial.js?v=sc1" defer></script>{extra_head}
 </head>
@@ -308,7 +309,7 @@ def screenshot(im, i, category='', wide=False):
     cover = i == 1
     cover_label = im.get('cover_label', category)
     css = 'case-overview' if cover else 'shot'
-    if im['width'] < 600:
+    if im.get('mobile') or im['width'] < 600:
         css += ' shot--mobile'
     elif im['height'] > 1.75 * im['width']:
         css += ' shot--tall'
@@ -318,13 +319,14 @@ def screenshot(im, i, category='', wide=False):
     if wide:
         size = 'min(90vw, 1200px)'
     return f'''<figure class="{css}">
-        <a href="/{im['src']}"{EXTERNAL} aria-label="{i:02} / {e(im['caption'])} — Open full size in a new tab">
+        <a href="/{im['src']}"{EXTERNAL}>
           <div class="art"{'' if cover else ' data-reveal'}>{photo(im, eager=cover, sizes=size)}</div>
           <span class="shot-meta">
             <span class="mono">{i:02} / {e(im['caption'])}</span>
             {f'<span class="mono shot-category">{e(cover_label)}</span>' if cover else ''}
             <span class="open-shot">Open full size{ARROW}</span>
           </span>
+          <span class="sr-only">Full-size image opens in a new tab.</span>
         </a>
       </figure>'''
 
@@ -334,6 +336,17 @@ def case_studies():
         demo = p['demo'] if p['demo'].startswith('http') else '/' + p['demo']
         category = ' / '.join(p['categories'])
         disclosure = p['disclosure'] or 'An independent concept by ajak.Web, presented as a design exploration rather than commissioned client work.'
+        # Preserve the compact brief for cases without a separate design profile.
+        facts = [('Industry', category)]
+        technology = 'HTML, CSS & JavaScript'
+        if p.get('design'):
+            facts = [('Industry', p['industry']), ('Category', category)]
+            technology = p['source_metadata'].get('Technology', technology)
+        facts.append(('Project type', p['type']))
+        if p.get('design'):
+            facts.append(('Design', p['design']))
+        facts.extend([('Services', 'Web design · UI/UX · Development'), ('Built with', technology)])
+        fact_rows = '\n            '.join(f'<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in facts)
         features = ''
         if p['features']:
             rows = ''.join(f'<li><span class="mono" aria-hidden="true">{j:02}</span><p>{e(f)}</p></li>'
@@ -379,10 +392,7 @@ def case_studies():
         <div>
           <h2 class="kicker">The brief</h2>
           <dl class="facts">
-            <div><dt>Industry</dt><dd>{e(category)}</dd></div>
-            <div><dt>Project type</dt><dd>Independent concept</dd></div>
-            <div><dt>Services</dt><dd>Web design · UI/UX · Development</dd></div>
-            <div><dt>Built with</dt><dd>HTML, CSS &amp; JavaScript</dd></div>
+            {fact_rows}
           </dl>
         </div>
         <div class="story">

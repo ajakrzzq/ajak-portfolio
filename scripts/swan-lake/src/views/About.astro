@@ -1,0 +1,218 @@
+---
+import { localize, href, type Lang } from '../data/site';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import Journey from '../components/Journey.astro';
+import Consultation from '../components/Consultation.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<article class="studio">
+  <div class="introduction wrap">
+    <div class="intro-text">
+      <p class="label kicker">{t('Our story', 'Kisah kami')}</p>
+      <h1>
+        {t('The art of', 'Seni cinta')} <em>{t('forever.', 'abadi.')}</em>
+      </h1>
+      <p class="copy">
+        {t(
+          'We are SWAN LAKE, a small team of wedding planners, stylists and coordinators based in Kuala Lumpur.',
+          'Kami ialah SWAN LAKE, pasukan kecil perancang, penggaya dan penyelaras perkahwinan yang berpangkalan di Kuala Lumpur.',
+        )}
+      </p>
+      <p class="copy">
+        {t(
+          'Our name comes from a still moment at the edge of a lake. A bride and groom had slipped away from lunch for a few minutes together. Their friends were still laughing at the table, the music carried across the water, and for a little while they had the whole afternoon to themselves.',
+          'Nama kami diilhamkan oleh satu detik hening di tepi tasik. Sepasang pengantin beredar sebentar dari meja jamuan untuk menikmati masa berdua. Rakan-rakan masih bergelak ketawa, alunan muzik kedengaran di tasik, dan seketika itu, petang tersebut hanya milik mereka.',
+        )}
+      </p>
+      <a href="#approach" class="text-link">
+        {t('Our Approach', 'Pendekatan Kami')}
+        <Icon name="down" size={17} />
+      </a>
+    </div>
+    <div class="intro-photo">
+      <div class="frame">
+        <Photo
+          priority
+          name="aisle"
+          focus="50% 58%"
+          alt={t(
+            'Outdoor ceremony framed by palms and flowers',
+            'Upacara di taman dikelilingi palma dan bunga',
+          )}
+        />
+      </div>
+      <div class="frame">
+        <Photo
+          name="veilclose"
+          loading="eager"
+          sizes="(max-width:740px) 42vw, 22vw"
+          focus="45% 45%"
+          alt={t('A veil pinned with tiny white flowers', 'Layah disemat bunga kecil putih')}
+        />
+      </div>
+    </div>
+  </div>
+  <div class="letter section" data-reveal>
+    <blockquote>
+      {t(
+        '“The most precious part of a wedding day is the time you get to spend',
+        '“Bahagian paling berharga pada hari perkahwinan ialah masa yang dapat diluangkan',
+      )}{' '}
+      <em>{t('together.”', 'bersama.”')}</em>
+    </blockquote>
+    <p class="label">{t('The Swan Lake team', 'Pasukan Swan Lake')}</p>
+  </div>
+  <section class="approach" id="approach">
+    <div class="wrap">
+      <div class="frame">
+        <Photo
+          name="atelier"
+          alt={t(
+            'Florists working together to dress a wedding arch',
+            'Penggubah bunga menghias gerbang perkahwinan',
+          )}
+        />
+      </div>
+      <div data-reveal>
+        <p class="label kicker">{t('Behind the scenes', 'Di sebalik tabir')}</p>
+        <h2>
+          {t('Room for what', 'Ruang untuk yang')} <em>{t('matters.', 'bermakna.')}</em>
+        </h2>
+        <p class="copy">
+          {t(
+            'We begin by asking how you want the day to feel. Who should be beside you in the morning? Which traditions do your families hold dear? When would you like a quiet moment away from the crowd?',
+            'Kami bermula dengan memahami suasana yang anda impikan. Siapakah yang anda mahu di sisi pada pagi itu? Adat apakah yang keluarga anda hargai? Bilakah anda ingin meluangkan masa berdua?',
+          )}
+        </p>
+        <p class="copy">
+          {t(
+            'Your planner takes those answers into the schedule. Our stylists work alongside local florists, makers and chefs, while the coordination team looks after guest arrivals, family cues and the last few minutes before you walk in.',
+            'Jawapan anda menjadi panduan kepada perancang kami. Penggaya kami bekerjasama dengan penggubah bunga, tukang mahir dan cef tempatan. Penyelaras kami mengurus ketibaan tetamu, giliran keluarga dan persiapan terakhir sebelum perarakan masuk.',
+          )}
+        </p>
+        <a href={href(lang, 'services')} class="text-link">
+          {t('Explore Our Services', 'Terokai Khidmat Kami')}
+          <Icon size={19} />
+        </a>
+      </div>
+    </div>
+  </section>
+</article>
+<Journey {lang} />
+<Consultation {lang} />
+<style>
+  .introduction {
+    display: grid;
+    grid-template-columns: 42fr 48fr;
+    gap: 10%;
+    align-items: center;
+    padding-top: clamp(58px, 6vw, 110px);
+  }
+  .intro-text {
+    animation: arrive 0.85s var(--ease) both;
+  }
+  .intro-text h1 {
+    font-size: clamp(76px, 7.9vw, 148px);
+    line-height: 0.92;
+    margin-bottom: 36px;
+  }
+  .intro-text h1 em {
+    display: block;
+  }
+  .intro-photo {
+    position: relative;
+    padding: 0 0 13% 7%;
+  }
+  .intro-photo .frame:first-child {
+    aspect-ratio: 4/5;
+  }
+  .intro-photo .frame:last-child {
+    position: absolute;
+    width: 55%;
+    bottom: 0;
+    left: -7%;
+    aspect-ratio: 1.17;
+    border: clamp(7px, 0.8vw, 12px) solid var(--ivory);
+  }
+  .letter {
+    text-align: center;
+  }
+  .letter blockquote {
+    font-size: clamp(41px, 4.5vw, 84px);
+    line-height: 1.1;
+    margin: auto;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  .letter .label {
+    margin-top: 31px;
+  }
+  .approach {
+    padding-block: clamp(85px, 8vw, 155px);
+    background: var(--sage-wash);
+  }
+  .approach .wrap {
+    display: grid;
+    grid-template-columns: 43fr 47fr;
+    align-items: center;
+    gap: 10%;
+  }
+  .approach .frame {
+    aspect-ratio: 4/5.2;
+  }
+  .approach h2 {
+    max-width: 12ch;
+  }
+  @media (max-width: 900px) {
+    .introduction {
+      grid-template-columns: 48fr 46fr;
+      gap: 6%;
+    }
+    .approach .wrap {
+      gap: 7%;
+      grid-template-columns: 40fr 53fr;
+    }
+    .approach .frame {
+      aspect-ratio: 3/5;
+    }
+  }
+  @media (max-width: 740px) {
+    .introduction,
+    .approach .wrap {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .intro-text h1 {
+      font-size: 15.8vw;
+      margin-bottom: 25px;
+    }
+    .intro-text h1 em {
+      display: inline;
+    }
+    .intro-photo .frame:last-child {
+      left: 0;
+    }
+    .intro-photo .frame:first-child {
+      aspect-ratio: 4/4.6;
+    }
+    .letter blockquote {
+      width: var(--wrap);
+      font-size: clamp(31px, 7vw, 43px);
+    }
+    .approach {
+      padding-block: var(--space);
+    }
+    .approach .frame {
+      aspect-ratio: 1.1;
+    }
+    .approach h2 {
+      max-width: 16ch;
+    }
+  }
+</style>

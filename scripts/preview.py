@@ -1,6 +1,7 @@
 """Serve the static site for private review, with no indexing or directory listings."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from os import environ
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -30,5 +31,6 @@ class Preview(SimpleHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    with ThreadingHTTPServer(('0.0.0.0', 3000), partial(Preview, directory=ROOT)) as server:
+    address = (environ.get('PREVIEW_HOST', '0.0.0.0'), int(environ.get('PORT', 3000)))
+    with ThreadingHTTPServer(address, partial(Preview, directory=ROOT)) as server:
         server.serve_forever()

@@ -1,0 +1,174 @@
+---
+import { href, localize, num, photoInfo, type Lang, type Photo } from '../data/site';
+import Icon from './Icon.astro';
+import PhotoImage from './Photo.astro';
+import '../styles/hero.css';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const slides: { name: Photo; alt: string }[] = [
+  {
+    name: 'lake',
+    alt: t(
+      'Newlyweds by the lake, the bride’s veil catching the evening light.',
+      'Pasangan pengantin di tepi tasik dengan layah disinari cahaya senja.',
+    ),
+  },
+  {
+    name: 'ballroom',
+    alt: t(
+      'Chandeliers above a ballroom set for a wedding banquet.',
+      'Lampu candelier menghiasi dewan jamuan perkahwinan.',
+    ),
+  },
+  {
+    name: 'ocean',
+    alt: t('A couple laughing together on the shore.', 'Pasangan ketawa riang bersama di tepi pantai.'),
+  },
+];
+---
+
+<section
+  class="hero"
+  aria-label={t('Wedding highlights', 'Sorotan perkahwinan')}
+  aria-roledescription={t('carousel', 'karusel')}
+>
+  <div class="hero-scenes">
+    {slides.map(({ name, alt }, i) => (
+      <div
+        class:list={['scene', 'scene-' + name, { active: i === 0 }]}
+        aria-hidden={i !== 0}
+        data-source={photoInfo(name).src}
+        data-set={photoInfo(name).srcset}
+        data-alt={alt}
+      >
+        {i === 0 && (
+          <PhotoImage
+            name={name}
+            class="cover-bleed"
+            loading="eager"
+            sizes="(max-aspect-ratio: 1/1) 150vh, 100vw"
+          />
+        )}
+        {i === 0 && (
+          <PhotoImage name={name} priority alt={alt} sizes="(max-aspect-ratio: 1/1) 150vh, 100vw" />
+        )}
+      </div>
+    ))}
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow label">{t('The Art of Forever.', 'Seni Cinta Abadi.')}</p>
+    <h1>
+      {lang === 'en' ? (
+        <>
+          <span>Every Love Story </span>
+          <span>Deserves a </span>
+          <em>Beautiful Beginning.</em>
+        </>
+      ) : (
+        <>
+          <span>Setiap Kisah Cinta </span>
+          <span>Layak Bermula </span>
+          <em>Dengan Indah.</em>
+        </>
+      )}
+    </h1>
+    <p class="hero-support">
+      {t(
+        'Thoughtfully planned, beautifully styled and seamlessly delivered. We create meaningful wedding celebrations that reflect your love story.',
+        'Dirancang dengan teliti, digayakan dengan indah dan dilaksanakan dengan lancar. Kami mencipta majlis bermakna yang mencerminkan kisah cinta anda.',
+      )}
+    </p>
+    <div class="hero-actions">
+      <a href={href(lang, 'contact')} class="button light">
+        {t('Plan Your Wedding', 'Rancang Majlis Anda')} <Icon name="diagonal" size={18} />
+      </a>
+      <a href={href(lang, 'stories')} class="text-link">
+        {t('Explore Wedding Stories', 'Terokai Kisah Cinta')} <Icon name="arrow" size={19} />
+      </a>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-progress" aria-hidden="true">
+      <span class="current">01</span>
+      <span class="progress-rail">
+        <span></span>
+      </span>
+      <span class="total">{num(slides.length)}</span>
+    </div>
+    <a
+      href="#introduction"
+      class="scroll-down"
+      aria-label={t('Scroll to introduction', 'Skrol ke pengenalan')}
+    >
+      <span>{t('Scroll', 'Skrol')}</span>
+      <Icon name="down" size={19} />
+    </a>
+    <div class="slide-arrows">
+      <button class="circle" aria-label={t('Previous photograph', 'Foto sebelumnya')} data-step="-1">
+        <Icon name="back" size={22} />
+      </button>
+      <button class="circle" aria-label={t('Next photograph', 'Foto seterusnya')} data-step="1">
+        <Icon name="arrow" size={22} />
+      </button>
+    </div>
+    <span class="visually-hidden scene-live" aria-live="polite" aria-atomic="true"></span>
+  </div>
+</section>
+<script>
+  import { swipe } from '../scripts/swipe';
+  const hero = document.querySelector<HTMLElement>('.hero');
+  if (hero) {
+    const scenes = [...hero.querySelectorAll<HTMLElement>('.scene')];
+    let current = 0;
+    function prepare(index: number) {
+      const scene = scenes[index];
+      if (scene.lastElementChild) return scene.lastElementChild as HTMLImageElement;
+      const img = new Image();
+      img.alt = scene.dataset.alt || '';
+      img.draggable = false;
+      img.decoding = 'async';
+      img.sizes = '(max-aspect-ratio: 1/1) 150vh, 100vw';
+      img.srcset = scene.dataset.set!;
+      img.src = scene.dataset.source!;
+      scene.append(img);
+      return img;
+    }
+    const next = (step: number) => (current + step + scenes.length) % scenes.length;
+    async function move(step: number) {
+      const index = next(step);
+      current = index;
+      const image = prepare(index);
+      try {
+        await image.decode();
+      } catch {
+        if (!image.naturalWidth) return;
+      }
+      if (current !== index) return;
+      scenes.forEach((s, i) => {
+        s.classList.toggle('active', i === index);
+        s.setAttribute('aria-hidden', String(i !== index));
+      });
+      const counter = String(index + 1).padStart(2, '0');
+      hero!.querySelector('.current')!.textContent = counter;
+      hero!.querySelector<HTMLElement>('.progress-rail span')!.style.transform =
+        'translateX(' + 100 * index + '%)';
+      hero!.querySelector('.scene-live')!.textContent = index + 1 + ' / ' + scenes.length + ' · ' + image.alt;
+    }
+    hero.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => {
+      const step = Number(b.dataset.step);
+      b.addEventListener('pointerenter', () => prepare(next(step)));
+      b.addEventListener('focus', () => prepare(next(step)));
+      b.addEventListener('click', () => move(step));
+    });
+    hero.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        move(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    swipe(hero, move);
+  }
+</script>

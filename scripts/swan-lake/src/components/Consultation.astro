@@ -1,0 +1,77 @@
+---
+import { href, localize, type Lang } from '../data/site';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<section class="consult">
+  <Photo name="sunset" sizes="100vw" focus="50% 65%" />
+  <div data-reveal class="wrap">
+    <p class="label">{t('A personal consultation', 'Konsultasi peribadi')}</p>
+    <h2>
+      {t('Let’s begin', 'Mari mulakan')} <em>{t('your story.', 'kisah anda.')}</em>
+    </h2>
+    <p>
+      {t(
+        'Tell us what you have in mind, even if it’s just a feeling.',
+        'Kongsikan impian anda, walau sekadar bayangan awal.',
+      )}
+    </p>
+    <a class="button light" href={href(lang, 'contact')}>
+      {t('Plan Your Wedding', 'Rancang Majlis Anda')}
+      <Icon name="diagonal" size={18} />
+    </a>
+  </div>
+</section>
+<style>
+  .consult {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    text-align: center;
+    color: white;
+    padding: clamp(104px, 10vw, 172px) 0;
+    background: var(--espresso);
+  }
+  .consult :global(img),
+  .consult::before {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .consult::before {
+    content: '';
+    background: rgba(34, 27, 21, 0.5);
+    z-index: -1;
+  }
+  .consult .label {
+    color: #f7e9d7;
+    margin-bottom: 22px;
+  }
+  .consult h2 {
+    font-size: clamp(51px, 6.2vw, 120px);
+    margin-bottom: 18px;
+    font-weight: 400;
+  }
+  .consult p:not(.label) {
+    font-weight: 450;
+    font-size: clamp(14px, 1.15vw, 19px);
+  }
+  .consult .button {
+    margin-top: 32px;
+  }
+  @media (max-width: 640px) {
+    .consult h2 em {
+      display: block;
+    }
+    .consult p:not(.label) {
+      max-width: 31ch;
+      margin: auto;
+    }
+  }
+</style>

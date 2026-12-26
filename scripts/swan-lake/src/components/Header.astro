@@ -1,0 +1,90 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import { href, pageKeys, pages, localize, type Lang, type Page } from '../data/site';
+interface Props {
+  lang: Lang;
+  page: Page;
+  missing?: boolean;
+}
+const { lang, page, missing = false } = Astro.props;
+const t = localize(lang);
+const links = pageKeys.filter((key) => key !== 'contact');
+---
+
+<a href="#main" class="skip-link">
+  {t('Skip to content', 'Terus ke kandungan')}
+</a>
+<header class:list={['site-header', { overlay: page === 'home' && !missing }]} id="header">
+  <div class="head-inner">
+    <Brand lang={lang} />
+    <nav class="desktop-nav" aria-label={t('Main navigation', 'Navigasi utama')}>
+      {links.map((key) => (
+        <a href={href(lang, key)} aria-current={!missing && page === key ? 'page' : undefined}>
+          {pages[key].title[lang]}
+        </a>
+      ))}
+    </nav>
+    <div class="head-end">
+      <nav class="lang" aria-label={t('Language', 'Bahasa')}>
+        <a
+          href={href('en', page)}
+          aria-current={lang === 'en' ? 'true' : undefined}
+          hreflang="en"
+          lang="en"
+          aria-label="EN – English"
+          data-language="en"
+        >
+          EN
+        </a>
+        <span aria-hidden="true"></span>
+        <a
+          href={href('ms', page)}
+          aria-current={lang === 'ms' ? 'true' : undefined}
+          hreflang="ms"
+          lang="ms"
+          aria-label="BM – Bahasa Melayu"
+          data-language="ms"
+        >
+          BM
+        </a>
+      </nav>
+      <a
+        class="contact-link"
+        href={href(lang, 'contact')}
+        aria-current={page === 'contact' ? 'page' : undefined}
+      >
+        {t('Contact Us', 'Hubungi Kami')} <Icon name="diagonal" size={16} />
+      </a>
+      <button
+        class="menu-open"
+        aria-controls="menu"
+        aria-expanded="false"
+        aria-label={t('Open menu', 'Buka menu')}
+      >
+        <Icon name="menu" size={27} />
+      </button>
+    </div>
+  </div>
+</header>
+<dialog class="mobile-menu" id="menu" aria-label={t('Navigation menu', 'Menu navigasi')}>
+  <div class="menu-inner">
+    <div class="menu-top">
+      <Brand lang={lang} />
+      <form method="dialog">
+        <button aria-label={t('Close menu', 'Tutup menu')} class="menu-close">
+          <Icon name="close" size={28} />
+        </button>
+      </form>
+    </div>
+    <nav aria-label={t('Main navigation', 'Navigasi utama')}>
+      {pageKeys.map((key) => (
+        <a href={href(lang, key)} aria-current={!missing && page === key ? 'page' : undefined}>
+          {pages[key].title[lang]}
+          <Icon name="diagonal" />
+        </a>
+      ))}
+    </nav>
+    <div class="menu-signoff">{t('The Art of Forever.', 'Seni Cinta Abadi.')}</div>
+  </div>
+</dialog>

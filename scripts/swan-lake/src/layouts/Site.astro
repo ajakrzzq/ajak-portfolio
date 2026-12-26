@@ -1,0 +1,92 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { asset, href, pages, type Lang, type Page, photoInfo } from '../data/site';
+import '../styles/base.css';
+import '../styles/shell.css';
+interface Props {
+  lang: Lang;
+  page: Page;
+  missing?: boolean;
+}
+const { lang, page, missing = false } = Astro.props;
+const title =
+  (missing
+    ? '404'
+    : page === 'home'
+      ? lang === 'en'
+        ? 'The Art of Forever'
+        : 'Seni Cinta Abadi'
+      : pages[page].title[lang]) + ' | SWAN LAKE — Weddings & Celebrations';
+const preview = photoInfo('lake');
+---
+
+<!doctype html>
+<html lang={lang} id="top" data-page={page}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <title>{title}</title>
+    <meta name="description" content={pages[page].desc[lang]} />
+    <meta name="author" content="ajak.Web" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    {!missing && <link rel="canonical" href={new URL(href(lang, page), Astro.site)} />}
+    {!missing && <meta property="og:url" content={new URL(href(lang, page), Astro.site).href} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={pages[page].desc[lang]} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_MY' : 'ms_MY'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SWAN LAKE — Weddings & Celebrations" />
+    <meta property="og:image" content={new URL(preview.src, Astro.site).href} />
+    <link rel="alternate" hreflang="en-MY" href={href('en', page)} />
+    <link rel="alternate" hreflang="ms-MY" href={href('ms', page)} />
+    <link rel="alternate" hreflang="x-default" href={href('en', page)} />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link
+      rel="preload"
+      href={asset('fonts/cormorant.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href={asset('fonts/cormorant-italic.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href={asset('fonts/manrope.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    {page === 'home' && !missing && (
+      <link
+        rel="preload"
+        href={preview.src}
+        imagesrcset={preview.srcset}
+        imagesizes="(max-aspect-ratio: 1/1) 150vh, 100vw"
+        as="image"
+        fetchpriority="high"
+      />
+    )}
+  </head>
+  <body>
+    <Header {lang} {page} {missing} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer {lang} />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

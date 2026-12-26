@@ -32,10 +32,18 @@ function setupArchive(search='',hash='') {
     matchMedia:()=>({matches:true}),window:{addEventListener(name,fn){windowEvents[name]=fn;}}};
   vm.runInNewContext(script,context);return state;
 }
-check('All 10 projects are initially visible',()=>{
-  const s=setupArchive(); assert.equal(s.cards.filter(x=>!x.hidden).length,10);assert.equal(s.controls.hidden,false);
+check('The original projects and SWAN LAKE each have a unique Work link',()=>{
+  const slugs = new Set(projects.map(p => p.slug));
+  const ids = new Set(projects.map(p => p.legacy_id));
+  assert.equal(slugs.size, projects.length);
+  assert.equal(ids.size, projects.length);
+  for (const slug of ['madani','jovi','kings-hall','chicken-rice-syukran','safwa-umrah','novae',
+    'klinik-ceria','royale-chesterfield','lumiere','atelier-miette','swan-lake']) assert(slugs.has(slug));
 });
-const expected={'Corporate':1,'Fashion':2,'E-commerce':2,'Food & Beverage':3,'Travel':1,'Healthcare':1,'Furniture':1,'Beauty':1};
+check('All projects are initially visible',()=>{
+  const s=setupArchive(); assert.equal(s.cards.filter(x=>!x.hidden).length,projects.length);assert.equal(s.controls.hidden,false);
+});
+const expected={'Corporate':1,'Fashion':2,'E-commerce':2,'Food & Beverage':3,'Travel':1,'Healthcare':1,'Furniture':1,'Beauty':1,'Wedding & Lifestyle':1};
 for(const [category,count] of Object.entries(expected)) check(`${category} filter shows ${count} matching projects`,()=>{
   const s=setupArchive(); s.filters.find(x=>x.dataset.filter===category).events.click();
   assert.equal(s.cards.filter(x=>!x.hidden).length,count);assert.equal(s.url.searchParams.get('industry'),category);
@@ -45,12 +53,12 @@ check('Index view preserves the selected industry',()=>{
   const s=setupArchive('?industry=Healthcare');s.views[1].events.click();
   assert.equal(s.cards.filter(x=>!x.hidden).length,1);assert(s.archive.classList.contains('is-index'));assert.equal(s.url.searchParams.get('industry'),'Healthcare');
 });
-check('Invalid URL filters recover to all projects',()=>assert.equal(setupArchive('?industry=Unknown&view=nope').cards.filter(x=>!x.hidden).length,10));
+check('Invalid URL filters recover to all projects',()=>assert.equal(setupArchive('?industry=Unknown&view=nope').cards.filter(x=>!x.hidden).length,projects.length));
 check('Legacy project hashes remain visible through conflicting filters',()=>{
   const s=setupArchive('?industry=Healthcare','#jovi');assert.equal(s.cards.find(x=>x.id==='jovi').hidden,false);
 });
 check('All resets the URL and project count',()=>{
-  const s=setupArchive('?industry=Healthcare');s.filters[0].events.click();assert.equal(s.cards.filter(x=>!x.hidden).length,10);assert.equal(s.url.search,'');
+  const s=setupArchive('?industry=Healthcare');s.filters[0].events.click();assert.equal(s.cards.filter(x=>!x.hidden).length,projects.length);assert.equal(s.url.search,'');
 });
 function setupMain(values={}) {
   const toggle=element(),menu=element(),main=element(),footer=element(),header=element(),status=element(),form=element(),submit=element(),firstLink=element();

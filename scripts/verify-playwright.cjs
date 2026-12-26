@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const pw = require('playwright');
 const data = require('../data/projects.json');
 const engine = process.env.BROWSER || 'chromium';
-const origin = 'http://127.0.0.1:3000';
+const origin = 'http://127.0.0.1:' + (process.env.PORT || 3000);
 const main = ['/index.html', '/about.html', '/services.html', '/work.html', '/contact.html'];
 const routes = [...main, ...data.map(p => '/work/' + p.slug + '/')];
 const sizes = [
@@ -185,6 +185,7 @@ async function run() {
     if (enabled('responsive')) await responsive();
     if (enabled('accessibility')) await accessibility();
     if (enabled('flows')) await flows();
+    if (enabled('wedding')) await wedding();
     if (enabled('touch')) await touch();
     if (enabled('text') && engine === 'chromium') await textSizing();
     if (enabled('fallback')) await fallback();
@@ -281,7 +282,34 @@ async function portfolio(page) {
   await page.waitForURL('**/work/jovi/');
   await page.click('.case-top a');
   await page.waitForURL('**/work.html');
-  console.log('PASS all industry filters, both views, saved state and 10 archive hashes');
+  console.log('PASS all industry filters, both views, saved state and', data.length, 'archive hashes');
+}
+async function wedding() {
+  const page = await createPage();
+  for (const width of [1440, 390]) {
+    await resize(page, [width, 900]);
+    await load(page, '/work.html?view=folders&industry=Wedding+%26+Lifestyle');
+    assert.equal(await page.locator('.ed-folder:visible').count(), 1);
+    assert.equal(await page.locator('.ed-results').innerText(), '1 project / Wedding & Lifestyle');
+    await page.locator('#swan-lake img').evaluate(image => image.decode());
+    await page.click('#swan-lake a');
+    await page.waitForURL('**/work/swan-lake/');
+    assert.equal(await page.locator('.shot--mobile').count(), 2);
+    const demoLink = page.getByRole('link', {name:'Open live demo'});
+    assert.equal(await demoLink.getAttribute('href'), '/demos/swan-lake/');
+    const [demo] = await Promise.all([page.context().waitForEvent('page'), demoLink.click()]);
+    await demo.waitForURL(origin + '/demos/swan-lake/');
+    assert.equal(await attr(demo, 'html', 'lang'), 'en');
+    await demo.click('[data-language="ms"]');
+    await demo.waitForURL(origin + '/demos/swan-lake/ms/');
+    assert.equal(await attr(demo, 'html', 'lang'), 'ms');
+    assert.equal(await demo.evaluate(() => window.opener === null), true);
+    await demo.close();
+    await page.click('.case-top a');
+    await page.waitForURL('**/work.html');
+  }
+  await page.close();
+  console.log('PASS desktop and phone Work filter, SWAN LAKE case, live demo, BM switch and return');
 }
 async function checkCases(page) {
   await resize(page, [1440, 900]);
@@ -314,8 +342,9 @@ async function checkCases(page) {
       assert.match(await demo.text(), /<title/i);
     }
   }
-  assert.equal(original.size, 35);
-  console.log('PASS all 10 case studies, disclosures, next projects, demo targets, 9 local demos and 35 originals');
+  assert.equal(original.size, data.reduce((count, p) => count + p.images.length, 0));
+  console.log('PASS', data.length, 'case studies, disclosures, next projects, demo targets,',
+    data.filter(p => !p.demo.startsWith('https:')).length, 'local demos and', original.size, 'originals');
 }
 async function contact(page) {
   await resize(page, [390, 844]);
@@ -411,7 +440,7 @@ async function navigation(page) {
 async function fallback() {
   const page = await createPage({javaScriptEnabled: false, viewport:{width:390, height:844}});
   await page.goto(origin + '/work.html');
-  assert.equal(await page.locator('.ed-folder-link:visible').count(), 10);
+  assert.equal(await page.locator('.ed-folder-link:visible').count(), data.length);
   assert.equal(await shown(page, '[data-archive-controls]'), false);
   assert.equal(await page.locator('.nav__links a:visible').count(), 5);
   await page.goto(origin + '/services.html');

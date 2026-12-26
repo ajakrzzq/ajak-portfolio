@@ -1,0 +1,142 @@
+---
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import { localize, href, type Lang } from '../data/site';
+import { packages } from '../data/offerings';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<section class="package-preview">
+  <div class="package-photo">
+    <Photo
+      name="accord"
+      alt={t('A dinner table in soft sage and ivory', 'Meja jamuan dengan hiasan hijau lembut dan gading')}
+    />
+  </div>
+  <div class="package-words" data-reveal>
+    <p class="label kicker">{t('Wedding packages', 'Pakej perkahwinan')}</p>
+    <h2>
+      {t('Three ways', 'Tiga pilihan')} <em>{t('to celebrate.', 'untuk diraikan.')}</em>
+    </h2>
+    <nav aria-label={t('Our packages', 'Pakej kami')}>
+      {packages(lang).map((item) => (
+        <a href={href(lang, 'packages', '#' + item.id)}>
+          <span class="name">{item.name}</span>
+          <span class="type">{item.type}</span>
+          <Icon name="diagonal" size={19} />
+        </a>
+      ))}
+    </nav>
+    <p class="copy">
+      {t('Each quotation is prepared especially for you.', 'Setiap sebut harga disediakan khas untuk anda.')}
+    </p>
+    <a class="text-link" href={href(lang, 'packages', '#compare')}>
+      {t('Compare Packages', 'Bandingkan Pakej')}
+      <Icon name="arrow" size={19} />
+    </a>
+  </div>
+</section>
+<style>
+  .package-preview {
+    background: var(--warm);
+    display: grid;
+    grid-template-columns: 45% 55%;
+    align-items: stretch;
+  }
+  .package-photo {
+    position: relative;
+    min-height: 42vw;
+  }
+  .package-photo :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+  .package-words {
+    padding: clamp(70px, 7.2vw, 145px) var(--gutter);
+    align-self: center;
+    max-width: 1000px;
+  }
+  .package-words h2 {
+    max-width: 12ch;
+  }
+  nav {
+    margin: 41px 0 24px;
+    border-top: 1px solid var(--line);
+  }
+  nav a {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 14px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-block: 21px;
+  }
+  nav a:hover {
+    color: var(--earth);
+  }
+  nav a:hover :global(.icon) {
+    transform: translate(2px, -2px);
+  }
+  nav .name {
+    font: 500 clamp(28px, 2.45vw, 43px)/1.12 var(--serif);
+    letter-spacing: -0.035em;
+  }
+  nav .type {
+    font-size: clamp(12px, 0.95vw, 16px);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .package-words .copy {
+    font-size: 14px;
+  }
+  .package-words .text-link {
+    margin-top: 16px;
+  }
+  @media (max-width: 1030px) {
+    .package-preview {
+      grid-template-columns: 42% 58%;
+    }
+    nav a {
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+    }
+    nav a :global(svg) {
+      grid-column: 2;
+      grid-row: 1/3;
+    }
+    nav .name {
+      font-size: 31px;
+    }
+    nav .type {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 740px) {
+    .package-preview {
+      grid-template-columns: 1fr;
+    }
+    .package-photo {
+      min-height: 0;
+      aspect-ratio: 1.45;
+    }
+    .package-words {
+      padding-block: 48px var(--space);
+    }
+    .package-words h2 {
+      max-width: 16ch;
+    }
+    nav {
+      margin-top: 27px;
+    }
+    nav .name {
+      font-size: 30px;
+    }
+    nav a {
+      padding-block: 15px;
+    }
+  }
+</style>

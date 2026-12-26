@@ -1,0 +1,279 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { services } from '../data/offerings';
+import { localize, href, num, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+  preview?: boolean;
+}
+const { lang, preview = false } = Astro.props;
+const t = localize(lang);
+const items = services(lang).filter((_, i) => !preview || [0, 1, 2, 5].includes(i));
+---
+
+<section
+  class:list={['service-collection', 'section', { preview }]}
+  id="planning-services"
+  data-service-index
+>
+  <div class="wrap">
+    <div class="service-index-art" aria-hidden="true" data-reveal>
+      <div class="service-index-frame frame">
+        {items.map((s, i) => (
+          <div data-visual={s.id} class:list={['service-image', { shown: !i }]}>
+            <Photo name={preview && i === 0 ? 'terrace' : s.photo} focus={s.focus} sizes="43vw" />
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="service-index-words" data-reveal>
+      {preview ? (
+        <>
+          <p class="label kicker">{t('What we do', 'Khidmat kami')}</p>
+          <h2>
+            {t('Signature', 'Khidmat')} <em>{t('services.', 'istimewa.')}</em>
+          </h2>
+        </>
+      ) : (
+        <>
+          <p class="label kicker">{t('How we can help', 'Cara kami membantu')}</p>
+          <h2>
+            {t('Plan it', 'Rancang')} <em>{t('your way.', 'cara anda.')}</em>
+          </h2>
+        </>
+      )}
+      <div class="service-list">
+        {items.map((service, i) => (
+          <details id={service.id} name="services" open={i === 0}>
+            <summary>
+              <span class="service-number">{num(i + 1)}</span>
+              <span>{preview ? service.short : service.name}</span>
+              <Icon name="plus" size={20} />
+            </summary>
+            <div class="service-desc">
+              <div class="service-mobile frame">
+                <Photo
+                  name={preview && i === 0 ? 'terrace' : service.photo}
+                  focus={service.focus}
+                  sizes="88vw"
+                />
+              </div>
+              <p class="copy">{service.description}</p>
+              {!preview && (
+                <p class="scope">
+                  <strong>{t('Includes', 'Termasuk')}</strong> {service.scope}.
+                </p>
+              )}
+              <a
+                class="text-link"
+                href={href(lang, 'contact', '?service=' + service.id)}
+                aria-label={t('Enquire about this service — ', 'Tanya tentang khidmat ini — ') + service.name}
+              >
+                {t('Enquire about this service', 'Tanya tentang khidmat ini')}
+                <Icon name="diagonal" size={16} />
+              </a>
+            </div>
+          </details>
+        ))}
+      </div>
+      {preview && (
+        <a class="text-link all-services" href={href(lang, 'services')}>
+          {t('View All Services', 'Lihat Semua Khidmat')}
+          <Icon name="arrow" size={20} />
+        </a>
+      )}
+    </div>
+  </div>
+</section>
+<script>
+  for (const index of document.querySelectorAll<HTMLElement>('[data-service-index]')) {
+    const panels = [...index.querySelectorAll('details')];
+    const visuals = [...index.querySelectorAll<HTMLElement>('[data-visual]')];
+    function openFromLink() {
+      const match = panels.find((p) => p.id === location.hash.slice(1));
+      if (match) match.open = true;
+    }
+    for (const panel of panels) {
+      panel.addEventListener('toggle', () => {
+        if (!panel.open) return;
+        for (const visual of visuals) visual.classList.toggle('shown', visual.dataset.visual === panel.id);
+        if (panel.matches(':focus-within') && panel.getBoundingClientRect().top < 84) {
+          panel.scrollIntoView({ block: 'start' });
+        }
+      });
+    }
+    openFromLink();
+    addEventListener('hashchange', openFromLink);
+  }
+</script>
+<style>
+  .service-collection.preview {
+    background: var(--sage-wash);
+  }
+  .service-collection .wrap {
+    display: grid;
+    grid-template-columns: 45fr 47fr;
+    column-gap: 8%;
+    align-items: start;
+  }
+  .preview .service-index-words {
+    grid-row: 1;
+    align-self: center;
+  }
+  .service-index-art {
+    position: sticky;
+    top: calc(var(--header) + 45px);
+    width: 100%;
+  }
+  .preview .service-index-art {
+    position: relative;
+    top: auto;
+    align-self: center;
+  }
+  .service-index-frame {
+    height: clamp(480px, 69svh, 800px);
+  }
+  .preview .service-index-frame {
+    height: auto;
+    aspect-ratio: 4/4.9;
+  }
+  .service-image {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .service-image.shown {
+    display: block;
+    animation: photoIn 0.85s var(--ease);
+  }
+  .service-mobile {
+    display: none;
+  }
+  @keyframes photoIn {
+    from {
+      opacity: 0.62;
+      transform: scale(1.05);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  h2 {
+    font-size: clamp(48px, 4.75vw, 86px);
+  }
+  .service-list {
+    margin-top: 42px;
+    border-top: 1px solid var(--line);
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 24px 1fr auto;
+    gap: 19px;
+    font: 500 clamp(24px, 2.05vw, 39px)/1.1 var(--serif);
+    letter-spacing: -0.018em;
+    padding: 23px 0 24px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary .service-number {
+    font: 550 12px var(--sans);
+    letter-spacing: 0.07em;
+    color: var(--earth);
+  }
+  summary :global(svg) {
+    color: var(--earth);
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+  .service-desc {
+    padding: 0 22px 27px 43px;
+    animation: arrive 0.44s var(--ease);
+  }
+  .service-desc .copy {
+    font-size: clamp(14px, 1vw, 16px);
+    line-height: 1.8;
+    max-width: none;
+  }
+  .scope {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 18px;
+    color: var(--muted);
+  }
+  .scope strong {
+    font-weight: 650;
+    color: var(--espresso);
+    margin-right: 5px;
+  }
+  .service-desc .text-link {
+    font-size: 12.5px;
+    margin-top: 12px;
+  }
+  .all-services {
+    margin-top: 33px;
+  }
+  @media (max-width: 1020px) {
+    .service-collection .wrap {
+      column-gap: 5%;
+      grid-template-columns: 42fr 53fr;
+    }
+    .preview .wrap {
+      grid-template-columns: 53fr 42fr;
+    }
+    summary {
+      font-size: 24px;
+      gap: 10px;
+      grid-template-columns: 22px 1fr auto;
+    }
+    .service-desc {
+      padding-left: 32px;
+      padding-right: 10px;
+    }
+    .preview .service-index-frame {
+      aspect-ratio: 3/5;
+    }
+  }
+  @media (max-width: 740px) {
+    .service-collection .wrap {
+      display: block;
+    }
+    .service-index-art {
+      display: none;
+    }
+    .service-mobile {
+      display: block;
+      aspect-ratio: 1.8;
+      margin-bottom: 18px;
+    }
+    .service-desc {
+      padding-inline: 0;
+    }
+    .service-list {
+      margin-top: 30px;
+    }
+    summary {
+      font-size: 23px;
+      padding: 20px 0;
+      grid-template-columns: 20px 1fr auto;
+    }
+    summary .service-number {
+      font-size: 11px;
+    }
+    h2 {
+      font-size: clamp(40px, 10.9vw, 58px);
+    }
+    .all-services {
+      margin-top: 25px;
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { photoInfo, type Photo } from '../data/site';
+interface Props {
+  name: Photo;
+  alt?: string;
+  sizes?: string;
+  priority?: boolean;
+  loading?: 'eager' | 'lazy';
+  focus?: string;
+  class?: string;
+}
+const {
+  name,
+  alt = '',
+  sizes = '(max-width: 720px) 100vw, 50vw',
+  priority = false,
+  loading = 'lazy',
+  focus,
+  class: className,
+} = Astro.props;
+---
+
+<img
+  {...photoInfo(name)}
+  alt={alt}
+  class={className}
+  sizes={sizes}
+  loading={priority ? 'eager' : loading}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding={priority ? 'sync' : 'async'}
+  style={focus ? { objectPosition: focus } : undefined}
+  draggable="false"
+/>

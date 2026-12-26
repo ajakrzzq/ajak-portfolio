@@ -1,0 +1,48 @@
+---
+import { localize, type Lang } from '../data/site';
+import Gallery from '../components/Gallery.astro';
+import Consultation from '../components/Consultation.astro';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+---
+
+<div class="stories-intro wrap">
+  <p class="label">{t('The photo journal', 'Jurnal foto')}</p>
+  <h1>
+    {t('Wedding', 'Kisah')} <em>{t('stories.', 'cinta.')}</em>
+  </h1>
+  <p class="copy">
+    {t(
+      'Six celebrations across Malaysia. Step inside the moments that made each one their own.',
+      'Enam majlis di seluruh Malaysia. Hayati detik yang menjadikan setiap satunya istimewa.',
+    )}
+  </p>
+</div>
+<Gallery {lang} />
+<Consultation {lang} />
+<style>
+  .stories-intro {
+    text-align: center;
+    padding-block: clamp(60px, 5.8vw, 112px) 50px;
+    animation: arrive 0.8s var(--ease) backwards;
+  }
+  .stories-intro h1 {
+    margin: 17px 0 18px;
+  }
+  .stories-intro .copy {
+    margin: auto;
+    text-wrap: balance;
+  }
+  @media (max-width: 740px) {
+    .stories-intro {
+      padding-block: 46px 32px;
+    }
+    .stories-intro h1 {
+      font-size: 13.2vw;
+      margin-block: 16px 12px;
+    }
+  }
+</style>

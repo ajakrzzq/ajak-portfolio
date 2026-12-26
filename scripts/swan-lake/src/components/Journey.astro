@@ -1,0 +1,141 @@
+---
+import { localize, num, type Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = localize(lang);
+const steps = [
+  [
+    t('A conversation', 'Berkenalan'),
+    t(
+      'We listen to your ideas, learn about your families and agree on a comfortable budget.',
+      'Kami mendengar idea anda, mengenali keluarga dan menetapkan bajet yang selesa bersama.',
+    ),
+  ],
+  [
+    t('The concept', 'Membentuk konsep'),
+    t(
+      'We visit venues and bring together the colours, flowers and textures of your day.',
+      'Kami melawat lokasi dan memadankan warna, bunga serta tekstur untuk majlis anda.',
+    ),
+  ],
+  [
+    t('The details', 'Menyusun butiran'),
+    t(
+      'We confirm suppliers, refine the menu and walk through the timing with everyone involved.',
+      'Kami mengesahkan pembekal, memuktamadkan menu dan menyemak jadual bersama semua pihak.',
+    ),
+  ],
+  [
+    t('Your celebration', 'Meraikan cinta'),
+    t(
+      'We manage the set-up and each transition, leaving you free to be with your guests.',
+      'Kami mengurus persiapan dan perjalanan majlis agar anda dapat meluangkan masa bersama tetamu.',
+    ),
+  ],
+];
+---
+
+<section class="journey wrap section" id="journey" data-reveal>
+  <p class="label">{t('The planning journey', 'Perjalanan perancangan')}</p>
+  <h2>
+    {t('From hello to', 'Dari pertemuan hingga')} <em>{t('“I do”.', 'ke pelamin.')}</em>
+  </h2>
+  <ol>
+    {steps.map(([name, text], idx) => (
+      <li>
+        <span class="index" aria-hidden="true">
+          {num(idx + 1)}
+        </span>
+        <div>
+          <h3>{name}</h3>
+          <p class="copy">{text}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .journey > h2,
+  .journey > .label {
+    text-align: center;
+  }
+  .journey h2 {
+    margin-top: 20px;
+  }
+  ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 64px;
+    gap: 3.5vw;
+  }
+  .index {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: var(--earth);
+    font: italic 500 28px/1 var(--serif);
+    margin-bottom: 22px;
+  }
+  .index::after {
+    content: '';
+    height: 1px;
+    background: var(--champagne);
+    flex: 1;
+  }
+  li h3 {
+    font-size: clamp(28px, 2.35vw, 42px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+  li p.copy {
+    font-size: clamp(13.5px, 1vw, 17px);
+    line-height: 1.78;
+    margin-top: 14px;
+  }
+  @media (max-width: 950px) {
+    ol {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 35px 6vw;
+    }
+  }
+  @media (max-width: 610px) {
+    ol {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      margin-top: 38px;
+    }
+    li {
+      display: flex;
+      gap: 23px;
+    }
+    .index {
+      flex-flow: column;
+      gap: 15px;
+      font-size: 23px;
+      margin: 4px 0 0;
+      width: 30px;
+      flex: none;
+    }
+    .index::after {
+      width: 1px;
+      height: auto;
+    }
+    li h3 {
+      font-size: 27px;
+    }
+    li p.copy {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .journey > h2,
+    .journey > .label {
+      text-align: left;
+    }
+    .journey h2 {
+      margin-top: 16px;
+    }
+  }
+</style>

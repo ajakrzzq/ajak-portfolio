@@ -1,0 +1,26 @@
+---
+import Hero from '../components/Hero.astro';
+import Intro from '../components/Intro.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import Gallery from '../components/Gallery.astro';
+import PackagePreview from '../components/PackagePreview.astro';
+import VenuePreview from '../components/VenuePreview.astro';
+import Journey from '../components/Journey.astro';
+import Faq from '../components/Faq.astro';
+import Consultation from '../components/Consultation.astro';
+import type { Lang } from '../data/site';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Hero {lang} />
+<Intro {lang} />
+<ServiceIndex {lang} preview />
+<Gallery {lang} featured />
+<PackagePreview {lang} />
+<VenuePreview {lang} />
+<Journey {lang} />
+<Faq {lang} />
+<Consultation {lang} />

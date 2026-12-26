@@ -1,0 +1,402 @@
+{
+  "lake": {
+    "width": 1672,
+    "height": 941,
+    "variants": [
+      640,
+      1024,
+      1672
+    ]
+  },
+  "grove": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "aisle": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "bouquet": {
+    "width": 1120,
+    "height": 1681,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "luncheon": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "roses": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "nikah": {
+    "width": 1120,
+    "height": 1686,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "signing": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "pelamin": {
+    "width": 1120,
+    "height": 1493,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "blossoms": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "supper": {
+    "width": 1440,
+    "height": 961,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "ballroom": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "chandeliers": {
+    "width": 1120,
+    "height": 1991,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "dance": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "vows": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "toast": {
+    "width": 1120,
+    "height": 1991,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "jasmine": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "ritual": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "courtyard": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "peonies": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "dinner": {
+    "width": 1920,
+    "height": 1282,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "ocean": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "rocks": {
+    "width": 1440,
+    "height": 959,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "coast": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "canopy": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "double-happiness": {
+    "width": 1120,
+    "height": 1683,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "tea": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "silk": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "letters": {
+    "width": 1440,
+    "height": 958,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "banquet": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "paper": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "veil": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "atelier": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "ornaments": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "meadow": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "candlelight": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "rehearsal": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "table": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "evening": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "sunset": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "linen": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "terrace": {
+    "width": 1440,
+    "height": 960,
+    "variants": [
+      560,
+      900,
+      1440
+    ]
+  },
+  "stem": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "accord": {
+    "width": 1120,
+    "height": 1683,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "bridal": {
+    "width": 1120,
+    "height": 1680,
+    "variants": [
+      560,
+      1120
+    ]
+  },
+  "veilclose": {
+    "width": 1920,
+    "height": 1280,
+    "variants": [
+      640,
+      1024,
+      1920
+    ]
+  },
+  "candles": {
+    "width": 1120,
+    "height": 1991,
+    "variants": [
+      560,
+      1120
+    ]
+  }
+}
